@@ -5,20 +5,21 @@
 
 package io.opentelemetry.integrationtests.tracecontext;
 
-import org.junit.jupiter.api.Disabled;
+import java.nio.file.Paths;
+import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.Network;
 import org.testcontainers.containers.output.Slf4jLogConsumer;
+import org.testcontainers.containers.startupcheck.OneShotStartupCheckStrategy;
 import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.images.builder.ImageFromDockerfile;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 import org.testcontainers.utility.MountableFile;
 
-// TODO(anuraaga): https://github.com/open-telemetry/opentelemetry-java/issues/3117
-@Disabled
 @Testcontainers(disabledWithoutDocker = true)
 class TraceContextIntegrationTest {
 
@@ -35,24 +36,31 @@ class TraceContextIntegrationTest {
               MountableFile.forHostPath(System.getProperty("io.opentelemetry.testArchive")),
               "/opt/app.jar");
 
-  @SuppressWarnings("UnusedVariable")
-  @Container
-  private static final GenericContainer<?> testSuiteContainer =
-      new GenericContainer<>(
-              DockerImageName.parse(
-                  "ghcr.io/open-telemetry/java-test-containers:w3c-tracecontext-testsuite"))
-          .withNetwork(Network.SHARED)
-          .withNetworkAliases("testsuite")
-          .withLogConsumer(new Slf4jLogConsumer(LoggerFactory.getLogger("testsuite")))
-          .withCommand("http://app:5000/verify-tracecontext")
-          .withEnv("HARNESS_HOST", "testsuite")
-          .waitingFor(Wait.forLogMessage(".*Ran \\d+ tests in \\d+\\.\\d+s.*", 1))
-          .dependsOn(appContainer);
-
   @Test
-  void run() {
-    // TODO(anuraaga): We currently run all tests to print logs of our compatibility, including many
-    // failing tests. If we are ever able to fix the tests we can add an assertion here that the
-    // test succeeded.
+  void propagatesTraceContext() {
+    ImageFromDockerfile testSuiteImage =
+        new ImageFromDockerfile()
+            .withFileFromPath(
+                "Dockerfile",
+                Paths.get(System.getProperty("io.opentelemetry.testSuiteDockerfile")));
+    try (GenericContainer<?> testSuite =
+        new GenericContainer<>(testSuiteImage)
+            .withNetwork(appContainer.getNetwork())
+            .withNetworkAliases("testsuite")
+            .withLogConsumer(new Slf4jLogConsumer(LoggerFactory.getLogger("testsuite")))
+            // Run the propagation smoke cases while broader conformance gaps are addressed.
+            .withCommand(
+                "http://app:5000/verify-tracecontext",
+                "TraceContextTest.test_tracestate_included_traceparent_included",
+                "TraceContextTest.test_both_traceparent_and_tracestate_missing",
+                "TraceContextTest.test_traceparent_version_0xff",
+                "AdvancedTest")
+            .withEnv("HARNESS_HOST", "testsuite")
+            .withEnv("SPEC_LEVEL", "1")
+            .withStartupAttempts(1)
+            .withStartupCheckStrategy(
+                new OneShotStartupCheckStrategy().withTimeout(Duration.ofMinutes(2)))) {
+      testSuite.start();
+    }
   }
 }

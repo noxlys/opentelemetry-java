@@ -5,6 +5,8 @@
 
 package io.opentelemetry;
 
+import static java.util.Objects.requireNonNull;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.linecorp.armeria.client.WebClient;
 import com.linecorp.armeria.common.AggregatedHttpResponse;
@@ -26,6 +28,8 @@ import io.opentelemetry.context.propagation.ContextPropagators;
 import io.opentelemetry.context.propagation.TextMapGetter;
 import io.opentelemetry.context.propagation.TextMapSetter;
 import io.opentelemetry.sdk.OpenTelemetrySdk;
+import io.opentelemetry.sdk.trace.SdkTracerProvider;
+import io.opentelemetry.sdk.trace.SpanProcessor;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -43,6 +47,8 @@ public final class Application {
     openTelemetry =
         OpenTelemetrySdk.builder()
             .setPropagators(ContextPropagators.create(W3CTraceContextPropagator.getInstance()))
+            .setTracerProvider(
+                SdkTracerProvider.builder().addSpanProcessor(SpanProcessor.noop()).build())
             .build();
   }
 
@@ -98,8 +104,10 @@ public final class Application {
 
         Context withSpanContext = context.with(span);
 
+        // The harness callback server accepts HTTP/1.1 over plaintext.
+        String callbackUrl = requireNonNull(req.getUrl(), "url").replaceFirst("^http://", "h1c://");
         RequestHeadersBuilder outHeaders =
-            RequestHeaders.builder(HttpMethod.POST, req.getUrl()).contentType(MediaType.JSON_UTF_8);
+            RequestHeaders.builder(HttpMethod.POST, callbackUrl).contentType(MediaType.JSON_UTF_8);
         openTelemetry
             .getPropagators()
             .getTextMapPropagator()

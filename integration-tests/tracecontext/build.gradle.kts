@@ -1,3 +1,5 @@
+import java.time.Duration
+
 plugins {
   id("otel.java-conventions")
 
@@ -31,7 +33,11 @@ tasks {
 
   withType(Test::class) {
     dependsOn(shadowJar)
+    timeout.set(Duration.ofMinutes(5))
 
+    val testSuiteDockerfile = layout.projectDirectory.file("docker/Dockerfile")
+    inputs.file(testSuiteDockerfile)
+    systemProperty("io.opentelemetry.testSuiteDockerfile", testSuiteDockerfile.asFile.absolutePath)
     jvmArgs("-Dio.opentelemetry.testArchive=${shadowJar.get().archiveFile.get().asFile.absolutePath}")
   }
 }

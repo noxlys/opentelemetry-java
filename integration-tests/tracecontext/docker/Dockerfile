@@ -1,7 +1,7 @@
 FROM python:3.15.2@sha256:e4bc83a3314d078d651f06c8440e9a03ba892ee2f6577437f174abd8731fb343 AS build
 
-# Main branch SHA as of April-1-2021
-ARG TRACECONTEXT_GIT_TAG="dcd3ad9b7d6ac36f70ff3739874b73c11b0302a1"
+# Includes the harness fixes for Python 3.14+ and tracestate key grammar tests.
+ARG TRACECONTEXT_GIT_TAG="acab820be9db7b3433668baa5cdd43f57f4c4be0"
 
 WORKDIR /workspace
 
