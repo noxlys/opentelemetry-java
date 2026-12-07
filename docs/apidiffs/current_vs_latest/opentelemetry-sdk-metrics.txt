@@ -1,2 +1,5 @@
 Comparing source compatibility of opentelemetry-sdk-metrics-1.69.0-SNAPSHOT.jar against opentelemetry-sdk-metrics-1.68.0.jar
-No changes.
++++  NEW CLASS: PUBLIC(+) FINAL(+) io.opentelemetry.sdk.metrics.impl.SdkMeterProviderTestSupport  (not serializable)
+	+++  CLASS FILE FORMAT VERSION: 52.0 <- n.a.
+	+++  NEW SUPERCLASS: java.lang.Object
+	+++  NEW METHOD: PUBLIC(+) STATIC(+) void resetForTest(io.opentelemetry.sdk.metrics.SdkMeterProvider)

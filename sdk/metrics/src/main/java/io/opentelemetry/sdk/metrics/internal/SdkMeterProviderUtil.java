@@ -11,6 +11,7 @@ import io.opentelemetry.sdk.common.internal.ScopeConfigurator;
 import io.opentelemetry.sdk.metrics.SdkMeterProvider;
 import io.opentelemetry.sdk.metrics.SdkMeterProviderBuilder;
 import io.opentelemetry.sdk.metrics.ViewBuilder;
+import io.opentelemetry.sdk.metrics.impl.SdkMeterProviderTestSupport;
 import io.opentelemetry.sdk.resources.internal.SdkResourceProvider;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -119,13 +120,7 @@ public final class SdkMeterProviderUtil {
 
   /** Reflectively reset the {@link SdkMeterProvider}, clearing all registered instruments. */
   public static void resetForTest(SdkMeterProvider sdkMeterProvider) {
-    try {
-      Method method = SdkMeterProvider.class.getDeclaredMethod("resetForTest");
-      method.setAccessible(true);
-      method.invoke(sdkMeterProvider);
-    } catch (NoSuchMethodException | InvocationTargetException | IllegalAccessException e) {
-      throw new IllegalStateException("Error calling resetForTest on SdkMeterProvider", e);
-    }
+    SdkMeterProviderTestSupport.resetForTest(sdkMeterProvider);
   }
 
   /**

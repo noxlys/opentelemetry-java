@@ -20,7 +20,7 @@ import io.opentelemetry.sdk.logs.export.SimpleLogRecordProcessor;
 import io.opentelemetry.sdk.metrics.SdkMeterProvider;
 import io.opentelemetry.sdk.metrics.data.AggregationTemporality;
 import io.opentelemetry.sdk.metrics.data.MetricData;
-import io.opentelemetry.sdk.metrics.internal.SdkMeterProviderUtil;
+import io.opentelemetry.sdk.metrics.impl.SdkMeterProviderTestSupport;
 import io.opentelemetry.sdk.testing.assertj.TracesAssert;
 import io.opentelemetry.sdk.testing.exporter.InMemoryLogRecordExporter;
 import io.opentelemetry.sdk.testing.exporter.InMemoryMetricReader;
@@ -167,7 +167,7 @@ public final class OpenTelemetryExtension
    * @since 1.15.0
    */
   public void clearMetrics() {
-    SdkMeterProviderUtil.resetForTest(openTelemetry.getSdkMeterProvider());
+    SdkMeterProviderTestSupport.resetForTest(openTelemetry.getSdkMeterProvider());
   }
 
   /**

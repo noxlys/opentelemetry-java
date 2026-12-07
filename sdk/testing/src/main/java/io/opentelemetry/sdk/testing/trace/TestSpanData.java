@@ -11,7 +11,6 @@ import io.opentelemetry.api.trace.SpanContext;
 import io.opentelemetry.api.trace.SpanKind;
 import io.opentelemetry.sdk.common.InstrumentationLibraryInfo;
 import io.opentelemetry.sdk.common.InstrumentationScopeInfo;
-import io.opentelemetry.sdk.common.internal.InstrumentationScopeUtil;
 import io.opentelemetry.sdk.resources.Resource;
 import io.opentelemetry.sdk.trace.data.EventData;
 import io.opentelemetry.sdk.trace.data.LinkData;
@@ -61,7 +60,9 @@ public abstract class TestSpanData implements SpanData {
   @Override
   @Deprecated
   public InstrumentationLibraryInfo getInstrumentationLibraryInfo() {
-    return InstrumentationScopeUtil.toInstrumentationLibraryInfo(getInstrumentationScopeInfo());
+    InstrumentationScopeInfo scope = getInstrumentationScopeInfo();
+    return InstrumentationLibraryInfo.create(
+        scope.getName(), scope.getVersion(), scope.getSchemaUrl());
   }
 
   @Override
@@ -125,7 +126,10 @@ public abstract class TestSpanData implements SpanData {
     public Builder setInstrumentationLibraryInfo(
         InstrumentationLibraryInfo instrumentationLibraryInfo) {
       return setInstrumentationScopeInfo(
-          InstrumentationScopeUtil.toInstrumentationScopeInfo(instrumentationLibraryInfo));
+          InstrumentationScopeInfo.create(
+              instrumentationLibraryInfo.getName(),
+              instrumentationLibraryInfo.getVersion(),
+              instrumentationLibraryInfo.getSchemaUrl()));
     }
 
     /**

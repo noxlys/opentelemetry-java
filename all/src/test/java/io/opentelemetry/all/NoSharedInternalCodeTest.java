@@ -41,7 +41,6 @@ class NoSharedInternalCodeTest {
           "opentelemetry-sdk",
           "opentelemetry-sdk-logs",
           "opentelemetry-sdk-metrics",
-          "opentelemetry-sdk-testing",
           "opentelemetry-sdk-trace",
           "opentelemetry-sdk-extension-autoconfigure",
           "opentelemetry-sdk-extension-declarative-config",
