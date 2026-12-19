@@ -7,8 +7,15 @@ package io.opentelemetry.sdk.autoconfigure.declarativeconfig;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import io.opentelemetry.api.config.DeclarativeConfigException;
+import io.opentelemetry.api.config.DeclarativeConfigProperties;
+import io.opentelemetry.common.ComponentLoader;
+import io.opentelemetry.sdk.autoconfigure.declarativeconfig.internal.DeclarativeConfigurationMapperUtil;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.AggregationModel;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.AttributeLimitsModel;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.AttributeNameValueModel;
@@ -21,7 +28,10 @@ import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.SpanExporterMo
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.SpanProcessorModel;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.TraceIdRatioBasedSamplerModel;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.TracerProviderModel;
+import io.opentelemetry.sdk.autoconfigure.spi.internal.DeclarativeConfigurationMapper;
+import io.opentelemetry.sdk.autoconfigure.spi.internal.DeclarativeConfigurationYamlParser;
 import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.AbstractMap;
 import java.util.Arrays;
@@ -537,6 +547,140 @@ class DeclarativeConfigurationParseTest {
                                             .setExporter(
                                                 new SpanExporterModel()
                                                     .setOtlpHttp(new OtlpHttpExporterModel())))))));
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  void parse_usesSuppliedComponentLoader() {
+    ComponentLoader componentLoader = mock(ComponentLoader.class);
+    DeclarativeConfigurationYamlParser yamlParser = mock(DeclarativeConfigurationYamlParser.class);
+    DeclarativeConfigurationMapper mapper = mock(DeclarativeConfigurationMapper.class);
+    Map<String, Object> yamlObj = Collections.singletonMap("file_format", "1.2");
+    OpenTelemetryConfigurationModel expected =
+        new OpenTelemetryConfigurationModel().setFileFormat("1.2");
+    when(yamlParser.parse(any(), any(), any())).thenReturn(yamlObj);
+    when(mapper.convert(yamlObj, OpenTelemetryConfigurationModel.class)).thenReturn(expected);
+    when(componentLoader.load(any()))
+        .thenAnswer(invocation -> {
+          Class<?> spiClass = invocation.getArgument(0);
+          if (spiClass == DeclarativeConfigurationYamlParser.class) {
+            return Collections.singletonList(yamlParser);
+          }
+          if (spiClass == DeclarativeConfigurationMapper.class) {
+            return Collections.singletonList(mapper);
+          }
+          return Collections.emptyList();
+        });
+
+    OpenTelemetryConfigurationModel model =
+        DeclarativeConfiguration.parse(
+            new ByteArrayInputStream("file_format: \"1.2\"".getBytes(StandardCharsets.UTF_8)),
+            componentLoader);
+
+    assertThat(model).isSameAs(expected);
+    verify(yamlParser).parse(any(InputStream.class), any(Map.class), any(Map.class));
+    verify(mapper).convert(yamlObj, OpenTelemetryConfigurationModel.class);
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  void parseAndCreate_usesSuppliedComponentLoader() {
+    ComponentLoader componentLoader = mock(ComponentLoader.class);
+    DeclarativeConfigurationYamlParser yamlParser = mock(DeclarativeConfigurationYamlParser.class);
+    DeclarativeConfigurationMapper mapper = mock(DeclarativeConfigurationMapper.class);
+    Map<String, Object> yamlObj = Collections.singletonMap("file_format", "1.2");
+    OpenTelemetryConfigurationModel expected =
+        new OpenTelemetryConfigurationModel().setFileFormat("1.2");
+    when(yamlParser.parse(any(), any(), any())).thenReturn(yamlObj);
+    when(mapper.convert(yamlObj, OpenTelemetryConfigurationModel.class)).thenReturn(expected);
+    when(componentLoader.load(any()))
+        .thenAnswer(invocation -> {
+          Class<?> spiClass = invocation.getArgument(0);
+          if (spiClass == DeclarativeConfigurationYamlParser.class) {
+            return Collections.singletonList(yamlParser);
+          }
+          if (spiClass == DeclarativeConfigurationMapper.class) {
+            return Collections.singletonList(mapper);
+          }
+          return Collections.emptyList();
+        });
+
+    DeclarativeConfigResult result =
+        DeclarativeConfiguration.parseAndCreate(
+            new ByteArrayInputStream(new byte[0]), componentLoader);
+
+    assertThat(result.getSdk()).isNotNull();
+    verify(componentLoader).load(DeclarativeConfigurationCustomizerProvider.class);
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  void parse_nestedConversionUsesSuppliedComponentLoader() {
+    ComponentLoader componentLoader = mock(ComponentLoader.class);
+    DeclarativeConfigurationYamlParser yamlParser = mock(DeclarativeConfigurationYamlParser.class);
+    DeclarativeConfigurationMapper mapper = mock(DeclarativeConfigurationMapper.class);
+    Map<String, Object> yamlObj = Collections.singletonMap("file_format", "1.2");
+    OpenTelemetryConfigurationModel expected =
+        new OpenTelemetryConfigurationModel().setFileFormat("1.2");
+    Object nestedValue = new Object();
+    Object converted = new Object();
+    when(yamlParser.parse(any(), any(), any())).thenReturn(yamlObj);
+    when(mapper.convert(nestedValue, Object.class)).thenReturn(converted);
+    when(mapper.convert(yamlObj, OpenTelemetryConfigurationModel.class))
+        .thenAnswer(invocation -> {
+          assertThat(DeclarativeConfigurationMapperUtil.convert(nestedValue, Object.class))
+              .isSameAs(converted);
+          return expected;
+        });
+    when(componentLoader.load(any()))
+        .thenAnswer(invocation -> {
+          Class<?> spiClass = invocation.getArgument(0);
+          if (spiClass == DeclarativeConfigurationYamlParser.class) {
+            return Collections.singletonList(yamlParser);
+          }
+          if (spiClass == DeclarativeConfigurationMapper.class) {
+            return Collections.singletonList(mapper);
+          }
+          return Collections.emptyList();
+        });
+
+    OpenTelemetryConfigurationModel model =
+        DeclarativeConfiguration.parse(
+            new ByteArrayInputStream("file_format: \"1.2\"".getBytes(StandardCharsets.UTF_8)),
+            componentLoader);
+
+    assertThat(model).isSameAs(expected);
+    verify(mapper).convert(nestedValue, Object.class);
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  void toConfigProperties_usesSuppliedComponentLoader() {
+    ComponentLoader componentLoader = mock(ComponentLoader.class);
+    DeclarativeConfigurationYamlParser yamlParser = mock(DeclarativeConfigurationYamlParser.class);
+    DeclarativeConfigurationMapper mapper = mock(DeclarativeConfigurationMapper.class);
+    Map<String, Object> yamlObj = Collections.singletonMap("file_format", "1.2");
+    when(yamlParser.parse(any(), any(), any())).thenReturn(yamlObj);
+    when(mapper.toMap(yamlObj)).thenReturn(yamlObj);
+    when(componentLoader.load(any()))
+        .thenAnswer(invocation -> {
+          Class<?> spiClass = invocation.getArgument(0);
+          if (spiClass == DeclarativeConfigurationYamlParser.class) {
+            return Collections.singletonList(yamlParser);
+          }
+          if (spiClass == DeclarativeConfigurationMapper.class) {
+            return Collections.singletonList(mapper);
+          }
+          return Collections.emptyList();
+        });
+
+    DeclarativeConfigProperties properties =
+        DeclarativeConfiguration.toConfigProperties(
+            new ByteArrayInputStream("file_format: \"1.2\"".getBytes(StandardCharsets.UTF_8)),
+            componentLoader);
+
+    assertThat(properties.getString("file_format")).isEqualTo("1.2");
+    verify(mapper).toMap(yamlObj);
   }
 
   @Test

@@ -34,7 +34,7 @@ final class DeclarativeConfigUtil {
       Logger logger, String configurationFile, ComponentLoader componentLoader) {
     logger.fine("Autoconfiguring from configuration file: " + configurationFile);
     try (FileInputStream fis = new FileInputStream(configurationFile)) {
-      OpenTelemetryConfigurationModel model = DeclarativeConfiguration.parse(fis);
+      OpenTelemetryConfigurationModel model = DeclarativeConfiguration.parse(fis, componentLoader);
       return create(model, componentLoader);
     } catch (DeclarativeConfigException e) {
       throw toConfigurationException(e);
