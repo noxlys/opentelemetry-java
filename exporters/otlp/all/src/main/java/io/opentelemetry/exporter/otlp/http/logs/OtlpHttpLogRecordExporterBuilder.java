@@ -307,6 +307,16 @@ public final class OtlpHttpLogRecordExporterBuilder {
   }
 
   /**
+   * Configure the exporter to encode OTLP/HTTP requests as JSON instead of protobuf.
+   *
+   * @since 1.70.0
+   */
+  public OtlpHttpLogRecordExporterBuilder exportAsJson() {
+    delegate.exportAsJson();
+    return this;
+  }
+
+  /**
    * Constructs a new instance of the exporter based on the builder's values.
    *
    * @return a new exporter's instance

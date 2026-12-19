@@ -206,6 +206,19 @@ class OtlpMetricExporterProviderTest {
   }
 
   @Test
+  void createExporter_HttpJson() {
+    try (MetricExporter exporter =
+        provider.createExporter(
+            DefaultConfigProperties.createFromMap(
+                singletonMap("otel.exporter.otlp.protocol", "http/json")))) {
+      assertThat(exporter).isInstanceOf(OtlpHttpMetricExporter.class);
+      verify(httpBuilder).exportAsJson();
+      verify(httpBuilder, times(1)).build();
+    }
+    Mockito.verifyNoInteractions(grpcBuilder);
+  }
+
+  @Test
   void createExporter_HttpDefaults() {
     try (MetricExporter exporter =
         provider.createExporter(

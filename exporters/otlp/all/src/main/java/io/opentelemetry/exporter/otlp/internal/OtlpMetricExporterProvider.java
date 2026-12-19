@@ -7,6 +7,7 @@ package io.opentelemetry.exporter.otlp.internal;
 
 import static io.opentelemetry.exporter.otlp.internal.OtlpConfigUtil.DATA_TYPE_METRICS;
 import static io.opentelemetry.exporter.otlp.internal.OtlpConfigUtil.PROTOCOL_GRPC;
+import static io.opentelemetry.exporter.otlp.internal.OtlpConfigUtil.PROTOCOL_HTTP_JSON;
 import static io.opentelemetry.exporter.otlp.internal.OtlpConfigUtil.PROTOCOL_HTTP_PROTOBUF;
 
 import io.opentelemetry.api.metrics.MeterProvider;
@@ -40,7 +41,7 @@ public class OtlpMetricExporterProvider
   public MetricExporter createExporter(ConfigProperties config) {
     String protocol = OtlpConfigUtil.getOtlpProtocol(DATA_TYPE_METRICS, config);
 
-    if (protocol.equals(PROTOCOL_HTTP_PROTOBUF)) {
+    if (protocol.equals(PROTOCOL_HTTP_PROTOBUF) || protocol.equals(PROTOCOL_HTTP_JSON)) {
       OtlpHttpMetricExporterBuilder builder = httpBuilder();
 
       OtlpConfigUtil.configureOtlpExporterBuilder(
@@ -56,6 +57,9 @@ public class OtlpMetricExporterProvider
           builder::setRetryPolicy,
           builder::setMemoryMode,
           builder::setInternalTelemetryVersion);
+      if (protocol.equals(PROTOCOL_HTTP_JSON)) {
+        builder.exportAsJson();
+      }
       ExporterBuilderUtil.configureOtlpAggregationTemporality(
           config, builder::setAggregationTemporalitySelector);
       ExporterBuilderUtil.configureOtlpHistogramDefaultAggregation(

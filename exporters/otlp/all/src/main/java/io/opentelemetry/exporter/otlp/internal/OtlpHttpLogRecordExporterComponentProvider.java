@@ -52,6 +52,9 @@ public class OtlpHttpLogRecordExporterComponentProvider implements ComponentProv
         /* isHttpProtobuf= */ true,
         builder::setInternalTelemetryVersion,
         () -> builder.setMeterProvider(MeterProvider::noop));
+    if ("json".equals(config.getString("encoding"))) {
+      builder.exportAsJson();
+    }
 
     return builder.build();
   }

@@ -205,6 +205,19 @@ class OtlpSpanExporterProviderTest {
   }
 
   @Test
+  void createExporter_HttpJson() {
+    try (SpanExporter exporter =
+        provider.createExporter(
+            DefaultConfigProperties.createFromMap(
+                Collections.singletonMap("otel.exporter.otlp.protocol", "http/json")))) {
+      assertThat(exporter).isInstanceOf(OtlpHttpSpanExporter.class);
+      verify(httpBuilder).exportAsJson();
+      verify(httpBuilder, times(1)).build();
+    }
+    Mockito.verifyNoInteractions(grpcBuilder);
+  }
+
+  @Test
   void createExporter_HttpDefaults() {
     try (SpanExporter exporter =
         provider.createExporter(

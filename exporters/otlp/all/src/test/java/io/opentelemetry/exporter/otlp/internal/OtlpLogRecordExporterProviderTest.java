@@ -204,6 +204,19 @@ class OtlpLogRecordExporterProviderTest {
   }
 
   @Test
+  void createExporter_HttpJson() {
+    try (LogRecordExporter exporter =
+        provider.createExporter(
+            DefaultConfigProperties.createFromMap(
+                Collections.singletonMap("otel.exporter.otlp.protocol", "http/json")))) {
+      assertThat(exporter).isInstanceOf(OtlpHttpLogRecordExporter.class);
+      verify(httpBuilder).exportAsJson();
+      verify(httpBuilder, times(1)).build();
+    }
+    Mockito.verifyNoInteractions(grpcBuilder);
+  }
+
+  @Test
   void createExporter_HttpDefaults() {
     try (LogRecordExporter exporter =
         provider.createExporter(

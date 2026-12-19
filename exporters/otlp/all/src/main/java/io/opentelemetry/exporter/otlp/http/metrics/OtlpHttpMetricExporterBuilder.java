@@ -365,7 +365,12 @@ public final class OtlpHttpMetricExporterBuilder {
     return this;
   }
 
-  OtlpHttpMetricExporterBuilder exportAsJson() {
+  /**
+   * Configure the exporter to encode OTLP/HTTP requests as JSON instead of protobuf.
+   *
+   * @since 1.70.0
+   */
+  public OtlpHttpMetricExporterBuilder exportAsJson() {
     delegate.exportAsJson();
     return this;
   }

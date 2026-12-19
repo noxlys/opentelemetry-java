@@ -25,6 +25,7 @@ import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.GrpcTlsModel;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.HttpTlsModel;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.NameStringValuePairModel;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.OtlpGrpcMetricExporterModel;
+import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.OtlpHttpEncodingModel;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.OtlpHttpMetricExporterModel;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.PushMetricExporterModel;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.internal.ExperimentalOtlpFileMetricExporterModel;
@@ -140,6 +141,12 @@ class MetricExporterFactoryTest {
                             Aggregation.base2ExponentialBucketHistogram()))
                 .setComponentLoader(context)
                 .build()),
+        Arguments.argumentSet(
+            "otlp_http json encoding",
+            new PushMetricExporterModel()
+                .setOtlpHttp(
+                    new OtlpHttpMetricExporterModel().setEncoding(OtlpHttpEncodingModel.JSON)),
+            OtlpHttpMetricExporter.builder().exportAsJson().setComponentLoader(context).build()),
         Arguments.argumentSet(
             "otlp_http max_request_size 0",
             new PushMetricExporterModel()

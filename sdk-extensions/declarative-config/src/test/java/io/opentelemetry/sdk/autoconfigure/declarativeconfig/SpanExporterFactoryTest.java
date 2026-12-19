@@ -24,6 +24,7 @@ import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.GrpcTlsModel;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.HttpTlsModel;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.NameStringValuePairModel;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.OtlpGrpcExporterModel;
+import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.OtlpHttpEncodingModel;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.OtlpHttpExporterModel;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.SpanExporterModel;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.internal.ExperimentalOtlpFileExporterModel;
@@ -127,6 +128,11 @@ class SpanExporterFactoryTest {
                 .setMaxRequestBodySize(1234)
                 .setComponentLoader(context)
                 .build()),
+        Arguments.argumentSet(
+            "otlp_http json encoding",
+            new SpanExporterModel()
+                .setOtlpHttp(new OtlpHttpExporterModel().setEncoding(OtlpHttpEncodingModel.JSON)),
+            OtlpHttpSpanExporter.builder().exportAsJson().setComponentLoader(context).build()),
         Arguments.argumentSet(
             "otlp_http max_request_size 0",
             new SpanExporterModel().setOtlpHttp(new OtlpHttpExporterModel().setMaxRequestSize(0)),

@@ -53,6 +53,9 @@ public class OtlpHttpMetricExporterComponentProvider implements ComponentProvide
         /* isHttpProtobuf= */ true,
         builder::setInternalTelemetryVersion,
         () -> builder.setMeterProvider(MeterProvider::noop));
+    if ("json".equals(config.getString("encoding"))) {
+      builder.exportAsJson();
+    }
     IncubatingExporterBuilderUtil.configureOtlpAggregationTemporality(
         config, builder::setAggregationTemporalitySelector);
     IncubatingExporterBuilderUtil.configureOtlpHistogramDefaultAggregation(
