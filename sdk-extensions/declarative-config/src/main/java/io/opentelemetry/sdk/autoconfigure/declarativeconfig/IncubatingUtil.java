@@ -29,7 +29,8 @@ final class IncubatingUtil {
       DeclarativeConfigContext context,
       OpenTelemetrySdkBuilder builder) {
     SdkConfigProvider sdkConfigProvider = SdkConfigProvider.create(modelProperties);
-    context.setConfigProvider(sdkConfigProvider);
+    ConfigProvider configProvider = sdkConfigProvider::getInstrumentationConfig;
+    context.setConfigProvider(configProvider);
     OpenTelemetrySdkBuilderUtil.setConfigProvider(builder, sdkConfigProvider);
   }
 

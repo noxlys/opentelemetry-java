@@ -140,7 +140,8 @@ class InstrumentationConfigUtilTest {
                 new OpenTelemetryConfigurationModel(),
                 new ExperimentalInstrumentationModel().setJava(javaConfig)));
 
-    return SdkConfigProvider.create(modelProperties);
+    SdkConfigProvider configProvider = SdkConfigProvider.create(modelProperties);
+    return configProvider::getInstrumentationConfig;
   }
 
   private static class Model {

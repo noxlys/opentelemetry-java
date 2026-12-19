@@ -62,9 +62,11 @@ class InstrumentationConfigUtilTest {
       toConfigProvider("instrumentation/development:\n  general:\n    http:\n");
 
   private static ConfigProvider toConfigProvider(String configYaml) {
-    return SdkConfigProvider.create(
-        DeclarativeConfiguration.toConfigProperties(
-            new ByteArrayInputStream(configYaml.getBytes(StandardCharsets.UTF_8))));
+    SdkConfigProvider configProvider =
+        SdkConfigProvider.create(
+            DeclarativeConfiguration.toConfigProperties(
+                new ByteArrayInputStream(configYaml.getBytes(StandardCharsets.UTF_8))));
+    return configProvider::getInstrumentationConfig;
   }
 
   @Test

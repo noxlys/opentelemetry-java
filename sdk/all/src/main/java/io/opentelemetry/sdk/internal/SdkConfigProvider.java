@@ -6,16 +6,16 @@
 package io.opentelemetry.sdk.internal;
 
 import io.opentelemetry.api.config.DeclarativeConfigProperties;
-import io.opentelemetry.api.incubator.config.ConfigProvider;
 
 /**
- * SDK implementation of {@link ConfigProvider}.
+ * SDK implementation backing the {@code ConfigProvider} returned by {@link
+ * io.opentelemetry.sdk.internal.ExtendedOpenTelemetrySdk}.
  *
  * <p>This class is internal and experimental. Its APIs are unstable and can change at any time. Its
  * APIs (or a version of them) may be promoted to the public stable API in the future, but no
  * guarantees are made.
  */
-public final class SdkConfigProvider implements ConfigProvider {
+public final class SdkConfigProvider {
 
   private final DeclarativeConfigProperties instrumentationConfig;
 
@@ -34,7 +34,6 @@ public final class SdkConfigProvider implements ConfigProvider {
     return new SdkConfigProvider(openTelemetryConfigModel);
   }
 
-  @Override
   public DeclarativeConfigProperties getInstrumentationConfig() {
     return instrumentationConfig;
   }
