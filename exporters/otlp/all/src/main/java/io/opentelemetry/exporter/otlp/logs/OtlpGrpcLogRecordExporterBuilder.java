@@ -232,6 +232,21 @@ public final class OtlpGrpcLogRecordExporterBuilder {
   }
 
   /**
+   * Sets the gRPC load balancing policy, for example {@code "round_robin"} or {@code "pick_first"}.
+   *
+   * <p>Applicable only when using the grpc-managed-channel sender without explicitly setting a
+   * {@link ManagedChannel}. The policy is passed to gRPC as the channel's default service config.
+   *
+   * @since 1.70.0
+   */
+  public OtlpGrpcLogRecordExporterBuilder setLoadBalancingPolicy(String loadBalancingPolicy) {
+    requireNonNull(loadBalancingPolicy, "loadBalancingPolicy");
+    checkArgument(!loadBalancingPolicy.isEmpty(), "loadBalancingPolicy must not be empty");
+    delegate.setLoadBalancingPolicy(loadBalancingPolicy);
+    return this;
+  }
+
+  /**
    * Sets the {@link MeterProvider} to use to collect metrics related to export. If not set, uses
    * {@link GlobalOpenTelemetry#getMeterProvider()}.
    */

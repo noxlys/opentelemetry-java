@@ -101,4 +101,13 @@ class GrpcExporterBuilderTest {
 
     assertThat(builder).extracting("maxRequestMessageSize").isEqualTo(1234L);
   }
+
+  @Test
+  void loadBalancingPolicy() {
+    builder.setLoadBalancingPolicy("round_robin");
+
+    assertThat(builder).extracting("loadBalancingPolicy").isEqualTo("round_robin");
+    assertThat(builder.copy()).extracting("loadBalancingPolicy").isEqualTo("round_robin");
+    assertThat(builder.toString()).contains("loadBalancingPolicy=round_robin");
+  }
 }

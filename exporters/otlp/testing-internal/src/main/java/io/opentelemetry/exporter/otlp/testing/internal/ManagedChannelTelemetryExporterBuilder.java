@@ -63,6 +63,7 @@ public final class ManagedChannelTelemetryExporterBuilder<T>
                   null,
                   null,
                   0,
+                  null,
                   null)
               .getRetryableGrpcStatusCodes()
               .stream()

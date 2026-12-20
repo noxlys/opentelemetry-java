@@ -8,9 +8,11 @@ package io.opentelemetry.exporter.sender.grpc.managedchannel.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.grpc.ManagedChannel;
+import io.grpc.ManagedChannelBuilder;
 import io.opentelemetry.exporter.internal.grpc.ExtendedGrpcSenderConfig;
 import java.net.URI;
 import java.time.Duration;
@@ -39,6 +41,21 @@ class UpstreamGrpcSenderProviderTest {
     when(config.getManagedChannel()).thenReturn(mock(ManagedChannel.class));
 
     assertThat(new UpstreamGrpcSenderProvider().createSender(config)).isNotNull();
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  void applyLoadBalancingPolicy_RoundRobin() {
+    ManagedChannelBuilder<?> channelBuilder = mock(ManagedChannelBuilder.class);
+
+    UpstreamGrpcSenderProvider.applyLoadBalancingPolicy(channelBuilder, "round_robin");
+
+    verify(channelBuilder)
+        .defaultServiceConfig(
+            Collections.singletonMap(
+                "loadBalancingConfig",
+                Collections.singletonList(
+                    Collections.singletonMap("round_robin", Collections.emptyMap()))));
   }
 
   private static ExtendedGrpcSenderConfig config(String endpoint) {

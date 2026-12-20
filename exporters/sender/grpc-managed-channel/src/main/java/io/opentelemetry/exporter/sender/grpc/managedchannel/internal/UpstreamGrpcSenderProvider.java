@@ -12,6 +12,10 @@ import io.opentelemetry.sdk.common.export.GrpcSender;
 import io.opentelemetry.sdk.common.export.GrpcSenderConfig;
 import io.opentelemetry.sdk.common.export.GrpcSenderProvider;
 import java.net.URI;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import javax.annotation.Nullable;
 
 /**
  * {@link GrpcSender} SPI implementation for {@link UpstreamGrpcSender}.
@@ -39,7 +43,9 @@ public class UpstreamGrpcSenderProvider implements GrpcSenderProvider {
     } else {
       // Shutdown the channel as part of the exporter shutdown sequence if we created it.
       shutdownChannel = true;
-      managedChannel = minimalFallbackManagedChannel(grpcSenderConfig.getEndpoint());
+      managedChannel =
+          minimalFallbackManagedChannel(
+              grpcSenderConfig.getEndpoint(), extendedSenderConfig.getLoadBalancingPolicy());
     }
 
     return new UpstreamGrpcSender(
@@ -64,7 +70,8 @@ public class UpstreamGrpcSenderProvider implements GrpcSenderProvider {
    * additional settings are intentionally ignored and must be configured with an explicitly set
    * {@link ManagedChannel}.
    */
-  private static ManagedChannel minimalFallbackManagedChannel(URI endpoint) {
+  private static ManagedChannel minimalFallbackManagedChannel(
+      URI endpoint, @Nullable String loadBalancingPolicy) {
     // grpc-java parses host names with java.net.URI, which returns null for some valid DNS names
     // (JDK-8188305) that EndpointUtil accepts, so fail with a clear message. Filed upstream as
     // https://github.com/grpc/grpc-java/issues/13075; this check can be relaxed if grpc-java
@@ -81,7 +88,20 @@ public class UpstreamGrpcSenderProvider implements GrpcSenderProvider {
     if (!endpoint.getScheme().equals("https")) {
       channelBuilder.usePlaintext();
     }
+    if (loadBalancingPolicy != null) {
+      applyLoadBalancingPolicy(channelBuilder, loadBalancingPolicy);
+    }
     return channelBuilder.build();
+  }
+
+  // Visible for testing
+  static void applyLoadBalancingPolicy(
+      ManagedChannelBuilder<?> channelBuilder, String loadBalancingPolicy) {
+    Map<String, Object> loadBalancingConfig = new HashMap<>();
+    loadBalancingConfig.put(loadBalancingPolicy, Collections.emptyMap());
+    channelBuilder.defaultServiceConfig(
+        Collections.singletonMap(
+            "loadBalancingConfig", Collections.singletonList(loadBalancingConfig)));
   }
 
   private static void checkState(boolean isValid, String message) {

@@ -254,4 +254,19 @@ class OtlpGrpcMetricExporterBuilderTest {
     original.close();
     copy.close();
   }
+
+  @Test
+  void setLoadBalancingPolicy() {
+    OtlpGrpcMetricExporter exporter =
+        OtlpGrpcMetricExporter.builder().setLoadBalancingPolicy("round_robin").build();
+    assertThat(exporter.toString()).contains("loadBalancingPolicy=round_robin");
+    assertThat(exporter.toBuilder().build().toString()).contains("loadBalancingPolicy=round_robin");
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> OtlpGrpcMetricExporter.builder().setLoadBalancingPolicy(""));
+    assertThrows(
+        NullPointerException.class,
+        () -> OtlpGrpcMetricExporter.builder().setLoadBalancingPolicy(null));
+    exporter.close();
+  }
 }

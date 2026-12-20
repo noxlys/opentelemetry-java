@@ -18,4 +18,13 @@ public interface ExtendedGrpcSenderConfig extends GrpcSenderConfig {
 
   @Nullable
   Object getManagedChannel();
+
+  /**
+   * The gRPC load balancing policy to configure on channels created by the sender, or {@code null}
+   * to use the gRPC default.
+   */
+  @Nullable
+  default String getLoadBalancingPolicy() {
+    return null;
+  }
 }
