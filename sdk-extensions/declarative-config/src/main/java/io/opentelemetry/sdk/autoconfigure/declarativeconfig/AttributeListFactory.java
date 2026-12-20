@@ -39,7 +39,9 @@ final class AttributeListFactory implements Factory<List<AttributeNameValueModel
 
   private static void addToBuilder(
       AttributeNameValueModel nameValueModel, AttributesBuilder builder) {
-    String name = FileConfigUtil.requireNonNull(nameValueModel.getName(), "attribute name");
+    String name =
+        FileConfigUtil.requireNonNull(
+            nameValueModel.getName(), "attribute name", nameValueModel, "name");
     Object value = nameValueModel.getValue();
     if (value == null) {
       // Per the configuration schema, an entry with a null value is ignored

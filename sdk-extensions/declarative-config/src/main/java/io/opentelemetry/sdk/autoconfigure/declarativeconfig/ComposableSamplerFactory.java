@@ -62,7 +62,10 @@ final class ComposableSamplerFactory
       DeclarativeConfigContext context) {
     ExperimentalComposableSamplerModel rootModel =
         FileConfigUtil.requireNonNull(
-            parentThresholdModel.getRoot(), "parent threshold sampler root");
+            parentThresholdModel.getRoot(),
+            "parent threshold sampler root",
+            parentThresholdModel,
+            "root");
     ComposableSampler rootSampler = INSTANCE.create(rootModel, context);
     return ComposableSampler.parentThreshold(rootSampler);
   }

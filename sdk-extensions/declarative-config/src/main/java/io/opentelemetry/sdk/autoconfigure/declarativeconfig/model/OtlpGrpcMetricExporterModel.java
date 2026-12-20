@@ -18,6 +18,7 @@ import static io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.OtlpGrp
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -45,6 +46,23 @@ import javax.annotation.Nullable;
 })
 @Generated("io.opentelemetry.gradle.DeclarativeConfigPojoGenerator")
 public class OtlpGrpcMetricExporterModel {
+
+  @JsonIgnore private String path = "";
+
+  /**
+   * The path of this object in the configuration document, e.g. {@code
+   * .tracer_provider.processors[0]}.
+   */
+  @JsonIgnore
+  public String getPath() {
+    return path;
+  }
+
+  @JsonIgnore
+  public OtlpGrpcMetricExporterModel setPath(String path) {
+    this.path = path;
+    return this;
+  }
 
   static final String ENDPOINT = "endpoint";
   static final String TLS = "tls";

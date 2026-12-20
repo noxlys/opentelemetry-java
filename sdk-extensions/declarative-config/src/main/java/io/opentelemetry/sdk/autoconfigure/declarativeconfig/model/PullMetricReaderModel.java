@@ -11,6 +11,7 @@ import static io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.PullMet
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -27,6 +28,23 @@ import javax.annotation.Nullable;
 @JsonPropertyOrder({EXPORTER, PRODUCERS, CARDINALITY_LIMITS})
 @Generated("io.opentelemetry.gradle.DeclarativeConfigPojoGenerator")
 public class PullMetricReaderModel {
+
+  @JsonIgnore private String path = "";
+
+  /**
+   * The path of this object in the configuration document, e.g. {@code
+   * .tracer_provider.processors[0]}.
+   */
+  @JsonIgnore
+  public String getPath() {
+    return path;
+  }
+
+  @JsonIgnore
+  public PullMetricReaderModel setPath(String path) {
+    this.path = path;
+    return this;
+  }
 
   static final String EXPORTER = "exporter";
   static final String PRODUCERS = "producers";

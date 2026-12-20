@@ -84,7 +84,12 @@ final class TracerProviderFactory
       if (tracerMatcherAndConfigs != null) {
         for (ExperimentalTracerMatcherAndConfigModel tracerMatcherAndConfig :
             tracerMatcherAndConfigs) {
-          String name = requireNonNull(tracerMatcherAndConfig.getName(), "tracer matcher name");
+          String name =
+              requireNonNull(
+                  tracerMatcherAndConfig.getName(),
+                  "tracer matcher name",
+                  tracerMatcherAndConfig,
+                  "name");
           ExperimentalTracerConfigModel config = tracerMatcherAndConfig.getConfig();
           if (name == null || config == null) {
             continue;

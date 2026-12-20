@@ -70,7 +70,8 @@ final class ComposableRuleBasedSamplerFactory
                 valueMatcher, patternMatcher, matchingParents, matchingSpanKinds);
         ComposableSampler sampler =
             ComposableSamplerFactory.getInstance()
-                .create(requireNonNull(rule.getSampler(), "rule sampler"), context);
+                .create(
+                    requireNonNull(rule.getSampler(), "rule sampler", rule, "sampler"), context);
         builder.add(predicate, sampler);
       });
     }
@@ -90,7 +91,8 @@ final class ComposableRuleBasedSamplerFactory
       throw new DeclarativeConfigException(".values is required and must be non-empty");
     }
     return new AttributeMatcher(
-        requireNonNull(attributeValuesModel.getKey(), "attribute_values key"),
+        requireNonNull(
+            attributeValuesModel.getKey(), "attribute_values key", attributeValuesModel, "key"),
         IncludeExcludePredicate.createExactMatching(values, null));
   }
 
@@ -110,7 +112,11 @@ final class ComposableRuleBasedSamplerFactory
       throw new DeclarativeConfigException("excluded must not be empty");
     }
     return new AttributeMatcher(
-        requireNonNull(attributePatternsModel.getKey(), "attribute_patterns key"),
+        requireNonNull(
+            attributePatternsModel.getKey(),
+            "attribute_patterns key",
+            attributePatternsModel,
+            "key"),
         IncludeExcludePredicate.createPatternMatching(included, excluded));
   }
 

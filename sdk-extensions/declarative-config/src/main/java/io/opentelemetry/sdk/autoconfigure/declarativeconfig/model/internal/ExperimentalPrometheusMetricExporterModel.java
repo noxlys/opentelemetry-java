@@ -5,6 +5,7 @@
 
 package io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.internal;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -23,6 +24,23 @@ import javax.annotation.Nullable;
 })
 @Generated("io.opentelemetry.gradle.DeclarativeConfigPojoGenerator")
 public class ExperimentalPrometheusMetricExporterModel {
+
+  @JsonIgnore private String path = "";
+
+  /**
+   * The path of this object in the configuration document, e.g. {@code
+   * .tracer_provider.processors[0]}.
+   */
+  @JsonIgnore
+  public String getPath() {
+    return path;
+  }
+
+  @JsonIgnore
+  public ExperimentalPrometheusMetricExporterModel setPath(String path) {
+    this.path = path;
+    return this;
+  }
 
   @Nullable private String host;
   @Nullable private Integer port;

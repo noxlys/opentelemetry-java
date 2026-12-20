@@ -12,6 +12,7 @@ import static io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.interna
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -27,6 +28,23 @@ import javax.annotation.Nullable;
 @JsonPropertyOrder({READERS, VIEWS, EXEMPLAR_FILTER})
 @Generated("io.opentelemetry.gradle.DeclarativeConfigPojoGenerator")
 public class MeterProviderModel {
+
+  @JsonIgnore private String path = "";
+
+  /**
+   * The path of this object in the configuration document, e.g. {@code
+   * .tracer_provider.processors[0]}.
+   */
+  @JsonIgnore
+  public String getPath() {
+    return path;
+  }
+
+  @JsonIgnore
+  public MeterProviderModel setPath(String path) {
+    this.path = path;
+    return this;
+  }
 
   static final String READERS = "readers";
   static final String VIEWS = "views";

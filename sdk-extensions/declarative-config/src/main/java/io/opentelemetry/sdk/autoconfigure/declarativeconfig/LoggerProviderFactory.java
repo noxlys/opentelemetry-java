@@ -77,7 +77,12 @@ final class LoggerProviderFactory
       if (loggerMatcherAndConfigs != null) {
         for (ExperimentalLoggerMatcherAndConfigModel loggerMatcherAndConfig :
             loggerMatcherAndConfigs) {
-          String name = requireNonNull(loggerMatcherAndConfig.getName(), "logger matcher name");
+          String name =
+              requireNonNull(
+                  loggerMatcherAndConfig.getName(),
+                  "logger matcher name",
+                  loggerMatcherAndConfig,
+                  "name");
           ExperimentalLoggerConfigModel config = loggerMatcherAndConfig.getConfig();
           if (name == null || config == null) {
             continue;

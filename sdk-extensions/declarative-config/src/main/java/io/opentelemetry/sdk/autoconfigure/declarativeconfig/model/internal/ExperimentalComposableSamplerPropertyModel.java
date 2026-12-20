@@ -7,6 +7,7 @@ package io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.internal;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import java.util.LinkedHashMap;
@@ -18,6 +19,20 @@ import javax.annotation.Nullable;
 @JsonPropertyOrder({})
 @Generated("io.opentelemetry.gradle.DeclarativeConfigPojoGenerator")
 public class ExperimentalComposableSamplerPropertyModel {
+
+  @JsonIgnore private String path = "";
+
+  /** The path of this object in the configuration document. */
+  @JsonIgnore
+  public String getPath() {
+    return path;
+  }
+
+  @JsonIgnore
+  public ExperimentalComposableSamplerPropertyModel setPath(String path) {
+    this.path = path;
+    return this;
+  }
 
   private Map<String, Object> additionalProperties = new LinkedHashMap<String, Object>();
 

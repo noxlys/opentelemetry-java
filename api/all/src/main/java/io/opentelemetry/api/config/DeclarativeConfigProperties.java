@@ -41,6 +41,15 @@ public interface DeclarativeConfigProperties {
   }
 
   /**
+   * Returns the path of this configuration node in the configuration document, for example {@code
+   * .tracer_provider.processors[0].batch}. Returns an empty string for the root node or when path
+   * information is unavailable.
+   */
+  default String getPath() {
+    return "";
+  }
+
+  /**
    * Returns a {@link String} configuration property.
    *
    * @return null if the property has not been configured or if the property is not a valid scalar

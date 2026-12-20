@@ -9,6 +9,7 @@ import io.opentelemetry.api.config.DeclarativeConfigException;
 import io.opentelemetry.api.config.DeclarativeConfigProperties;
 import io.opentelemetry.common.ComponentLoader;
 import io.opentelemetry.sdk.OpenTelemetrySdk;
+import io.opentelemetry.sdk.autoconfigure.declarativeconfig.internal.DeclarativeConfigModelPaths;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.internal.DeclarativeConfigProviderLoader;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.internal.DeclarativeConfigurationMapperUtil;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.OpenTelemetryConfigurationModel;
@@ -96,11 +97,11 @@ public final class DeclarativeConfiguration {
       provider.customize(builder);
     }
 
+    OpenTelemetryConfigurationModel customizedModel = builder.customizeModel(configurationModel);
+    DeclarativeConfigModelPaths.populatePaths(customizedModel);
     DeclarativeConfigResult result =
         createAndMaybeCleanup(
-            OpenTelemetryConfigurationFactory.getInstance(),
-            context,
-            builder.customizeModel(configurationModel));
+            OpenTelemetryConfigurationFactory.getInstance(), context, customizedModel);
     callAutoConfigureListeners(context, result.getSdk());
     return result;
   }
@@ -139,7 +140,10 @@ public final class DeclarativeConfiguration {
     } catch (DeclarativeConfigException e) {
       throw new DeclarativeConfigException("Unable to parse configuration input stream", e);
     }
-    return Objects.requireNonNull(model, "Unable to map configuration to model");
+    OpenTelemetryConfigurationModel parsed =
+        Objects.requireNonNull(model, "Unable to map configuration to model");
+    DeclarativeConfigModelPaths.populatePaths(parsed);
+    return parsed;
   }
 
   // Visible for testing
@@ -208,6 +212,8 @@ public final class DeclarativeConfiguration {
                 DeclarativeConfigProperties.toMap(yamlDeclarativeConfigProperties),
                 SamplerModel.class),
             "Unable to map sampler configuration to model");
+    DeclarativeConfigModelPaths.populatePaths(
+        samplerModel, yamlDeclarativeConfigProperties.getPath());
     return createAndMaybeCleanup(
         SamplerFactory.getInstance(),
         new DeclarativeConfigContext(yamlDeclarativeConfigProperties.getComponentLoader()),

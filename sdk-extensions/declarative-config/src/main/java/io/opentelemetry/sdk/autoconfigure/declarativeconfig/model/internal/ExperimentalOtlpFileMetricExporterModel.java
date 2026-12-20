@@ -5,6 +5,7 @@
 
 package io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.internal;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -17,6 +18,23 @@ import javax.annotation.Nullable;
 @JsonPropertyOrder({"output_stream", "temporality_preference", "default_histogram_aggregation"})
 @Generated("io.opentelemetry.gradle.DeclarativeConfigPojoGenerator")
 public class ExperimentalOtlpFileMetricExporterModel {
+
+  @JsonIgnore private String path = "";
+
+  /**
+   * The path of this object in the configuration document, e.g. {@code
+   * .tracer_provider.processors[0]}.
+   */
+  @JsonIgnore
+  public String getPath() {
+    return path;
+  }
+
+  @JsonIgnore
+  public ExperimentalOtlpFileMetricExporterModel setPath(String path) {
+    this.path = path;
+    return this;
+  }
 
   @Nullable private String outputStream;
   @Nullable private ExporterTemporalityPreferenceModel temporalityPreference;

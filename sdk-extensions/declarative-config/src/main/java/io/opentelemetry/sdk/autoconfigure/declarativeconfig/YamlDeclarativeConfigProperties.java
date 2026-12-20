@@ -11,6 +11,7 @@ import static java.util.stream.Collectors.toList;
 import io.opentelemetry.api.config.DeclarativeConfigException;
 import io.opentelemetry.api.config.DeclarativeConfigProperties;
 import io.opentelemetry.common.ComponentLoader;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -52,16 +53,19 @@ public final class YamlDeclarativeConfigProperties implements DeclarativeConfigP
   private final Map<String, List<YamlDeclarativeConfigProperties>> listEntries;
   private final Map<String, YamlDeclarativeConfigProperties> mapEntries;
   private final ComponentLoader componentLoader;
+  private final String path;
 
   private YamlDeclarativeConfigProperties(
       Map<String, Object> simpleEntries,
       Map<String, List<YamlDeclarativeConfigProperties>> listEntries,
       Map<String, YamlDeclarativeConfigProperties> mapEntries,
-      ComponentLoader componentLoader) {
+      ComponentLoader componentLoader,
+      String path) {
     this.simpleEntries = simpleEntries;
     this.listEntries = listEntries;
     this.mapEntries = mapEntries;
     this.componentLoader = componentLoader;
+    this.path = path;
   }
 
   /**
@@ -75,6 +79,12 @@ public final class YamlDeclarativeConfigProperties implements DeclarativeConfigP
   @SuppressWarnings("unchecked")
   public static YamlDeclarativeConfigProperties create(
       Map<String, Object> properties, ComponentLoader componentLoader) {
+    return create(properties, componentLoader, "");
+  }
+
+  @SuppressWarnings("unchecked")
+  static YamlDeclarativeConfigProperties create(
+      Map<String, Object> properties, ComponentLoader componentLoader, String path) {
     Map<String, Object> simpleEntries = new LinkedHashMap<>();
     Map<String, List<YamlDeclarativeConfigProperties>> listEntries = new LinkedHashMap<>();
     Map<String, YamlDeclarativeConfigProperties> mapEntries = new LinkedHashMap<>();
@@ -90,17 +100,18 @@ public final class YamlDeclarativeConfigProperties implements DeclarativeConfigP
         continue;
       }
       if (isListOfMaps(value)) {
-        List<YamlDeclarativeConfigProperties> list =
-            ((List<Map<String, Object>>) value)
-                .stream()
-                    .map(map -> YamlDeclarativeConfigProperties.create(map, componentLoader))
-                    .collect(toList());
+        List<Map<String, Object>> maps = (List<Map<String, Object>>) value;
+        List<YamlDeclarativeConfigProperties> list = new ArrayList<>(maps.size());
+        String listPath = childPath(path, key);
+        for (int i = 0; i < maps.size(); i++) {
+          list.add(create(maps.get(i), componentLoader, listPath + "[" + i + "]"));
+        }
         listEntries.put(key, list);
         continue;
       }
       if (isMap(value)) {
         YamlDeclarativeConfigProperties configProperties =
-            YamlDeclarativeConfigProperties.create((Map<String, Object>) value, componentLoader);
+            create((Map<String, Object>) value, componentLoader, childPath(path, key));
         mapEntries.put(key, configProperties);
         continue;
       }
@@ -111,7 +122,11 @@ public final class YamlDeclarativeConfigProperties implements DeclarativeConfigP
               + value.getClass().getName());
     }
     return new YamlDeclarativeConfigProperties(
-        simpleEntries, listEntries, mapEntries, componentLoader);
+        simpleEntries, listEntries, mapEntries, componentLoader, path);
+  }
+
+  private static String childPath(String parentPath, String key) {
+    return parentPath.isEmpty() ? "." + key : parentPath + "." + key;
   }
 
   private static boolean isPrimitiveList(Object object) {
@@ -363,6 +378,11 @@ public final class YamlDeclarativeConfigProperties implements DeclarativeConfigP
   @Override
   public ComponentLoader getComponentLoader() {
     return componentLoader;
+  }
+
+  @Override
+  public String getPath() {
+    return path;
   }
 
   private static void logTypeWarning(String key, Object value, Class<?> expected) {

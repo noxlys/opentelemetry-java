@@ -55,7 +55,10 @@ final class LogRecordProcessorFactory
       BatchLogRecordProcessorModel batchModel, DeclarativeConfigContext context) {
     LogRecordExporterModel exporterModel =
         FileConfigUtil.requireNonNull(
-            batchModel.getExporter(), "batch log record processor exporter");
+            batchModel.getExporter(),
+            "batch log record processor exporter",
+            batchModel,
+            "exporter");
 
     LogRecordExporter logRecordExporter =
         LogRecordExporterFactory.getInstance().create(exporterModel, context);
@@ -81,7 +84,10 @@ final class LogRecordProcessorFactory
       SimpleLogRecordProcessorModel simpleModel, DeclarativeConfigContext context) {
     LogRecordExporterModel exporterModel =
         FileConfigUtil.requireNonNull(
-            simpleModel.getExporter(), "simple log record processor exporter");
+            simpleModel.getExporter(),
+            "simple log record processor exporter",
+            simpleModel,
+            "exporter");
     LogRecordExporter logRecordExporter =
         LogRecordExporterFactory.getInstance().create(exporterModel, context);
     SimpleLogRecordProcessorBuilder builder = SimpleLogRecordProcessor.builder(logRecordExporter);

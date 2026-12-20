@@ -333,6 +333,7 @@ class DeclarativeConfigPojoGenerator(
       (expProps.isNotEmpty() || stableObjectProps.isNotEmpty() || allowsAdditionalProperties)
 
     val imports = sortedSetOf(
+      "com.fasterxml.jackson.annotation.JsonIgnore",
       "com.fasterxml.jackson.annotation.JsonInclude",
       "com.fasterxml.jackson.annotation.JsonPropertyOrder",
       "javax.annotation.Generated",
@@ -398,6 +399,17 @@ class DeclarativeConfigPojoGenerator(
 
     append("@Generated(\"io.opentelemetry.gradle.DeclarativeConfigPojoGenerator\")\n")
     append("public class $className {\n\n")
+    append("  @JsonIgnore private String path = \"\";\n\n")
+    append("  /** The path of this object in the configuration document, e.g. {@code .tracer_provider.processors[0]}. */\n")
+    append("  @JsonIgnore\n")
+    append("  public String getPath() {\n")
+    append("    return path;\n")
+    append("  }\n\n")
+    append("  @JsonIgnore\n")
+    append("  public $className setPath(String path) {\n")
+    append("    this.path = path;\n")
+    append("    return this;\n")
+    append("  }\n\n")
 
     if (isStable) {
       for (f in fields) {
@@ -604,6 +616,7 @@ class DeclarativeConfigPojoGenerator(
     append("\npackage $pkg;\n\n")
     append("import com.fasterxml.jackson.annotation.JsonAnyGetter;\n")
     append("import com.fasterxml.jackson.annotation.JsonAnySetter;\n")
+    append("import com.fasterxml.jackson.annotation.JsonIgnore;\n")
     append("import com.fasterxml.jackson.annotation.JsonInclude;\n")
     append("import com.fasterxml.jackson.annotation.JsonPropertyOrder;\n")
     append("import java.util.LinkedHashMap;\n")
@@ -614,6 +627,17 @@ class DeclarativeConfigPojoGenerator(
     append("@JsonPropertyOrder({})\n")
     append("@Generated(\"io.opentelemetry.gradle.DeclarativeConfigPojoGenerator\")\n")
     append("public class $className {\n\n")
+    append("  @JsonIgnore private String path = \"\";\n\n")
+    append("  /** The path of this object in the configuration document. */\n")
+    append("  @JsonIgnore\n")
+    append("  public String getPath() {\n")
+    append("    return path;\n")
+    append("  }\n\n")
+    append("  @JsonIgnore\n")
+    append("  public $className setPath(String path) {\n")
+    append("    this.path = path;\n")
+    append("    return this;\n")
+    append("  }\n\n")
     append("  private Map<String, Object> additionalProperties = new LinkedHashMap<String, Object>();\n\n")
     append("  @JsonAnyGetter\n")
     append("  public Map<String, Object> getAdditionalProperties() {\n    return this.additionalProperties;\n  }\n\n")

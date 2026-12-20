@@ -60,8 +60,10 @@ final class MeterProviderFactory implements Factory<MeterProviderModel, SdkMeter
     List<ViewModel> viewModels = model.getViews();
     if (viewModels != null) {
       viewModels.forEach(viewModel -> {
-        ViewSelectorModel selector = requireNonNull(viewModel.getSelector(), "view selector");
-        ViewStreamModel stream = requireNonNull(viewModel.getStream(), "view stream");
+        ViewSelectorModel selector =
+            requireNonNull(viewModel.getSelector(), "view selector", viewModel, "selector");
+        ViewStreamModel stream =
+            requireNonNull(viewModel.getStream(), "view stream", viewModel, "stream");
         builder.registerView(
             InstrumentSelectorFactory.getInstance().create(selector, context),
             ViewFactory.getInstance().create(stream, context));
@@ -82,7 +84,12 @@ final class MeterProviderFactory implements Factory<MeterProviderModel, SdkMeter
       if (meterMatcherAndConfigs != null) {
         for (ExperimentalMeterMatcherAndConfigModel meterMatcherAndConfig :
             meterMatcherAndConfigs) {
-          String name = requireNonNull(meterMatcherAndConfig.getName(), "meter matcher name");
+          String name =
+              requireNonNull(
+                  meterMatcherAndConfig.getName(),
+                  "meter matcher name",
+                  meterMatcherAndConfig,
+                  "name");
           ExperimentalMeterConfigModel config = meterMatcherAndConfig.getConfig();
           if (name == null || config == null) {
             continue;

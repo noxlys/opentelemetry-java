@@ -9,6 +9,7 @@ import static io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.interna
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.internal.ExtensionPropertyUtil;
@@ -22,6 +23,23 @@ import javax.annotation.Nullable;
 @JsonPropertyOrder({})
 @Generated("io.opentelemetry.gradle.DeclarativeConfigPojoGenerator")
 public class PullMetricExporterModel {
+
+  @JsonIgnore private String path = "";
+
+  /**
+   * The path of this object in the configuration document, e.g. {@code
+   * .tracer_provider.processors[0]}.
+   */
+  @JsonIgnore
+  public String getPath() {
+    return path;
+  }
+
+  @JsonIgnore
+  public PullMetricExporterModel setPath(String path) {
+    this.path = path;
+    return this;
+  }
 
   private static final boolean ALLOWS_ADDITIONAL_PROPERTIES = true;
 

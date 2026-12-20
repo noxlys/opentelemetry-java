@@ -11,6 +11,7 @@ import static io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.Base2Ex
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -26,6 +27,23 @@ import javax.annotation.Nullable;
 @JsonPropertyOrder({MAX_SCALE, MAX_SIZE, RECORD_MIN_MAX})
 @Generated("io.opentelemetry.gradle.DeclarativeConfigPojoGenerator")
 public class Base2ExponentialBucketHistogramAggregationModel {
+
+  @JsonIgnore private String path = "";
+
+  /**
+   * The path of this object in the configuration document, e.g. {@code
+   * .tracer_provider.processors[0]}.
+   */
+  @JsonIgnore
+  public String getPath() {
+    return path;
+  }
+
+  @JsonIgnore
+  public Base2ExponentialBucketHistogramAggregationModel setPath(String path) {
+    this.path = path;
+    return this;
+  }
 
   static final String MAX_SCALE = "max_scale";
   static final String MAX_SIZE = "max_size";

@@ -55,7 +55,8 @@ final class SpanProcessorFactory implements Factory<SpanProcessorModel, SpanProc
   private static SpanProcessor createBatchLogRecordProcessor(
       BatchSpanProcessorModel batchModel, DeclarativeConfigContext context) {
     SpanExporterModel exporterModel =
-        FileConfigUtil.requireNonNull(batchModel.getExporter(), "batch span processor exporter");
+        FileConfigUtil.requireNonNull(
+            batchModel.getExporter(), "batch span processor exporter", batchModel, "exporter");
     SpanExporter spanExporter = SpanExporterFactory.getInstance().create(exporterModel, context);
     BatchSpanProcessorBuilder builder = BatchSpanProcessor.builder(spanExporter);
     if (batchModel.getExportTimeout() != null) {
@@ -78,7 +79,8 @@ final class SpanProcessorFactory implements Factory<SpanProcessorModel, SpanProc
   private static SpanProcessor createSimpleLogRecordProcessor(
       SimpleSpanProcessorModel simpleModel, DeclarativeConfigContext context) {
     SpanExporterModel exporterModel =
-        FileConfigUtil.requireNonNull(simpleModel.getExporter(), "simple span processor exporter");
+        FileConfigUtil.requireNonNull(
+            simpleModel.getExporter(), "simple span processor exporter", simpleModel, "exporter");
     SpanExporter spanExporter = SpanExporterFactory.getInstance().create(exporterModel, context);
     SimpleSpanProcessorBuilder builder = SimpleSpanProcessor.builder(spanExporter);
     context.setInternalTelemetry(builder::setMeterProvider);

@@ -12,6 +12,7 @@ import static io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.TextMap
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -27,6 +28,23 @@ import javax.annotation.Nullable;
 @JsonPropertyOrder({TRACECONTEXT, BAGGAGE, B_3, B_3_MULTI})
 @Generated("io.opentelemetry.gradle.DeclarativeConfigPojoGenerator")
 public class TextMapPropagatorModel {
+
+  @JsonIgnore private String path = "";
+
+  /**
+   * The path of this object in the configuration document, e.g. {@code
+   * .tracer_provider.processors[0]}.
+   */
+  @JsonIgnore
+  public String getPath() {
+    return path;
+  }
+
+  @JsonIgnore
+  public TextMapPropagatorModel setPath(String path) {
+    this.path = path;
+    return this;
+  }
 
   static final String TRACECONTEXT = "tracecontext";
   static final String BAGGAGE = "baggage";

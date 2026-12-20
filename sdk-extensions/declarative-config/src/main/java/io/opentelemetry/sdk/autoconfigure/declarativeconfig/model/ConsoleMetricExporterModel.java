@@ -10,6 +10,7 @@ import static io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.Console
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -25,6 +26,23 @@ import javax.annotation.Nullable;
 @JsonPropertyOrder({TEMPORALITY_PREFERENCE, DEFAULT_HISTOGRAM_AGGREGATION})
 @Generated("io.opentelemetry.gradle.DeclarativeConfigPojoGenerator")
 public class ConsoleMetricExporterModel {
+
+  @JsonIgnore private String path = "";
+
+  /**
+   * The path of this object in the configuration document, e.g. {@code
+   * .tracer_provider.processors[0]}.
+   */
+  @JsonIgnore
+  public String getPath() {
+    return path;
+  }
+
+  @JsonIgnore
+  public ConsoleMetricExporterModel setPath(String path) {
+    this.path = path;
+    return this;
+  }
 
   static final String TEMPORALITY_PREFERENCE = "temporality_preference";
   static final String DEFAULT_HISTOGRAM_AGGREGATION = "default_histogram_aggregation";

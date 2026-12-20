@@ -44,7 +44,7 @@ final class MetricReaderFactory
       return PullMetricReaderFactory.INSTANCE.create(model.getPull(), context);
     }
 
-    throw new DeclarativeConfigException("reader must be set");
+    throw new DeclarativeConfigException(FileConfigUtil.withPath(model, "reader must be set"));
   }
 
   private static class PeriodicMetricReaderFactory
@@ -58,7 +58,7 @@ final class MetricReaderFactory
     public MetricReaderAndCardinalityLimits create(
         PeriodicMetricReaderModel model, DeclarativeConfigContext context) {
       PushMetricExporterModel exporterModel =
-          requireNonNull(model.getExporter(), "periodic metric reader exporter");
+          requireNonNull(model.getExporter(), "periodic metric reader exporter", model, "exporter");
       MetricExporter metricExporter =
           MetricExporterFactory.getInstance().create(exporterModel, context);
 
@@ -98,7 +98,7 @@ final class MetricReaderFactory
     public MetricReaderAndCardinalityLimits create(
         PullMetricReaderModel model, DeclarativeConfigContext context) {
       PullMetricExporterModel exporterModel =
-          requireNonNull(model.getExporter(), "pull metric reader exporter");
+          requireNonNull(model.getExporter(), "pull metric reader exporter", model, "exporter");
       CardinalityLimitSelector cardinalityLimitSelector = null;
       if (model.getCardinalityLimits() != null) {
         cardinalityLimitSelector =

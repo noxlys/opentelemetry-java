@@ -13,6 +13,7 @@ import static io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.ViewStr
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -28,6 +29,23 @@ import javax.annotation.Nullable;
 @JsonPropertyOrder({NAME, DESCRIPTION, AGGREGATION, AGGREGATION_CARDINALITY_LIMIT, ATTRIBUTE_KEYS})
 @Generated("io.opentelemetry.gradle.DeclarativeConfigPojoGenerator")
 public class ViewStreamModel {
+
+  @JsonIgnore private String path = "";
+
+  /**
+   * The path of this object in the configuration document, e.g. {@code
+   * .tracer_provider.processors[0]}.
+   */
+  @JsonIgnore
+  public String getPath() {
+    return path;
+  }
+
+  @JsonIgnore
+  public ViewStreamModel setPath(String path) {
+    this.path = path;
+    return this;
+  }
 
   static final String NAME = "name";
   static final String DESCRIPTION = "description";
