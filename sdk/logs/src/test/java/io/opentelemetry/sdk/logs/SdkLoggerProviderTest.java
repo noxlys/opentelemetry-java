@@ -28,6 +28,7 @@ import io.opentelemetry.internal.testing.slf4j.SuppressLogger;
 import io.opentelemetry.sdk.common.Clock;
 import io.opentelemetry.sdk.common.CompletableResultCode;
 import io.opentelemetry.sdk.common.InstrumentationScopeInfo;
+import io.opentelemetry.sdk.common.internal.ComponentRegistry;
 import io.opentelemetry.sdk.common.internal.ScopeConfigurator;
 import io.opentelemetry.sdk.logs.data.LogRecordData;
 import io.opentelemetry.sdk.logs.internal.LoggerConfig;
@@ -192,6 +193,7 @@ class SdkLoggerProviderTest {
         InstrumentationScopeInfo.builder("test")
             .setVersion("version")
             .setSchemaUrl("http://url")
+            .setAttributes(Attributes.builder().put("key", "value").build())
             .build();
     assertThat(
             ((SdkLogger)
@@ -199,9 +201,36 @@ class SdkLoggerProviderTest {
                         .loggerBuilder("test")
                         .setInstrumentationVersion("version")
                         .setSchemaUrl("http://url")
+                        .setAttributes(Attributes.builder().put("key", "value").build())
                         .build())
                 .getInstrumentationScopeInfo())
         .isEqualTo(expected);
+  }
+
+  @Test
+  @SuppressLogger(ComponentRegistry.class)
+  void loggerBuilder_ScopeAttributesNotPartOfIdentity() {
+    Attributes attributes = Attributes.builder().put("key", "value").build();
+    SdkLogger logger =
+        (SdkLogger) sdkLoggerProvider.loggerBuilder("test").setAttributes(attributes).build();
+
+    assertThat(sdkLoggerProvider.loggerBuilder("test").build()).isSameAs(logger);
+    assertThat(
+            sdkLoggerProvider
+                .loggerBuilder("test")
+                .setAttributes(Attributes.builder().put("key", "other").build())
+                .build())
+        .isSameAs(logger);
+    assertThat(logger.getInstrumentationScopeInfo().getAttributes()).isEqualTo(attributes);
+  }
+
+  @Test
+  void loggerBuilder_ScopeAttributesNull() {
+    assertThat(
+            ((SdkLogger) sdkLoggerProvider.loggerBuilder("test").setAttributes(null).build())
+                .getInstrumentationScopeInfo()
+                .getAttributes())
+        .isEqualTo(Attributes.empty());
   }
 
   @Test

@@ -23,8 +23,10 @@ import io.opentelemetry.api.metrics.Meter;
 import io.opentelemetry.api.metrics.MeterProvider;
 import io.opentelemetry.api.metrics.ObservableLongCounter;
 import io.opentelemetry.api.metrics.ObservableLongMeasurement;
+import io.opentelemetry.internal.testing.slf4j.SuppressLogger;
 import io.opentelemetry.sdk.common.CompletableResultCode;
 import io.opentelemetry.sdk.common.InstrumentationScopeInfo;
+import io.opentelemetry.sdk.common.internal.ComponentRegistry;
 import io.opentelemetry.sdk.common.internal.ScopeConfigurator;
 import io.opentelemetry.sdk.metrics.data.MetricData;
 import io.opentelemetry.sdk.metrics.export.MetricReader;
@@ -86,6 +88,72 @@ class SdkMeterProviderTest {
     SdkMeterProvider sdkMeterProvider =
         sdkMeterProviderBuilder.registerMetricReader(InMemoryMetricReader.create()).build();
     assertThat(sdkMeterProvider.get(null)).isSameAs(sdkMeterProvider.get("unknown"));
+  }
+
+  @Test
+  void meterBuilder_ScopeAttributesPropagateToMetrics() {
+    InMemoryMetricReader sdkMeterReader = InMemoryMetricReader.create();
+    SdkMeterProvider sdkMeterProvider =
+        sdkMeterProviderBuilder.registerMetricReader(sdkMeterReader).build();
+    InstrumentationScopeInfo expected =
+        InstrumentationScopeInfo.builder("test")
+            .setVersion("version")
+            .setSchemaUrl("http://url")
+            .setAttributes(Attributes.builder().put("key", "value").build())
+            .build();
+
+    sdkMeterProvider
+        .meterBuilder("test")
+        .setInstrumentationVersion("version")
+        .setSchemaUrl("http://url")
+        .setAttributes(Attributes.builder().put("key", "value").build())
+        .build()
+        .counterBuilder("counter")
+        .build()
+        .add(1);
+
+    assertThat(sdkMeterReader.collectAllMetrics())
+        .satisfiesExactly(metricData -> assertThat(metricData).hasInstrumentationScope(expected));
+  }
+
+  @Test
+  @SuppressLogger(ComponentRegistry.class)
+  void meterBuilder_ScopeAttributesNotPartOfIdentity() {
+    SdkMeterProvider sdkMeterProvider =
+        sdkMeterProviderBuilder.registerMetricReader(InMemoryMetricReader.create()).build();
+    Meter meter =
+        sdkMeterProvider
+            .meterBuilder("test")
+            .setAttributes(Attributes.builder().put("key", "value").build())
+            .build();
+
+    assertThat(sdkMeterProvider.meterBuilder("test").build()).isSameAs(meter);
+    assertThat(
+            sdkMeterProvider
+                .meterBuilder("test")
+                .setAttributes(Attributes.builder().put("key", "other").build())
+                .build())
+        .isSameAs(meter);
+  }
+
+  @Test
+  void meterBuilder_ScopeAttributesNull() {
+    InMemoryMetricReader sdkMeterReader = InMemoryMetricReader.create();
+    SdkMeterProvider sdkMeterProvider =
+        sdkMeterProviderBuilder.registerMetricReader(sdkMeterReader).build();
+
+    sdkMeterProvider
+        .meterBuilder("test")
+        .setAttributes(null)
+        .build()
+        .counterBuilder("counter")
+        .build()
+        .add(1);
+
+    assertThat(sdkMeterReader.collectAllMetrics())
+        .satisfiesExactly(metricData ->
+            assertThat(metricData)
+                .hasInstrumentationScope(InstrumentationScopeInfo.create("test")));
   }
 
   @Test

@@ -8,6 +8,7 @@ package io.opentelemetry.sdk.trace;
 import io.opentelemetry.api.common.Attributes;
 import io.opentelemetry.api.trace.Tracer;
 import io.opentelemetry.api.trace.TracerBuilder;
+import io.opentelemetry.common.impl.ApiUsageLogger;
 import io.opentelemetry.sdk.common.internal.ComponentRegistry;
 import javax.annotation.Nullable;
 
@@ -17,6 +18,7 @@ class SdkTracerBuilder implements TracerBuilder {
   private final String instrumentationScopeName;
   @Nullable private String instrumentationScopeVersion;
   @Nullable private String schemaUrl;
+  private Attributes attributes = Attributes.empty();
 
   SdkTracerBuilder(ComponentRegistry<SdkTracer> registry, String instrumentationScopeName) {
     this.registry = registry;
@@ -36,8 +38,18 @@ class SdkTracerBuilder implements TracerBuilder {
   }
 
   @Override
+  public TracerBuilder setAttributes(Attributes attributes) {
+    if (attributes == null) {
+      ApiUsageLogger.logNullParam(TracerBuilder.class, "setAttributes", "attributes");
+      return this;
+    }
+    this.attributes = attributes;
+    return this;
+  }
+
+  @Override
   public Tracer build() {
     return registry.get(
-        instrumentationScopeName, instrumentationScopeVersion, schemaUrl, Attributes.empty());
+        instrumentationScopeName, instrumentationScopeVersion, schemaUrl, attributes);
   }
 }

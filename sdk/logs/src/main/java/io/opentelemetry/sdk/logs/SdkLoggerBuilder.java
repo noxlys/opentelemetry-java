@@ -7,6 +7,7 @@ package io.opentelemetry.sdk.logs;
 
 import io.opentelemetry.api.common.Attributes;
 import io.opentelemetry.api.logs.LoggerBuilder;
+import io.opentelemetry.common.impl.ApiUsageLogger;
 import io.opentelemetry.sdk.common.internal.ComponentRegistry;
 import javax.annotation.Nullable;
 
@@ -16,6 +17,7 @@ final class SdkLoggerBuilder implements LoggerBuilder {
   private final String instrumentationScopeName;
   @Nullable private String instrumentationScopeVersion;
   @Nullable private String schemaUrl;
+  private Attributes attributes = Attributes.empty();
 
   SdkLoggerBuilder(ComponentRegistry<SdkLogger> registry, String instrumentationScopeName) {
     this.registry = registry;
@@ -35,8 +37,18 @@ final class SdkLoggerBuilder implements LoggerBuilder {
   }
 
   @Override
+  public SdkLoggerBuilder setAttributes(Attributes attributes) {
+    if (attributes == null) {
+      ApiUsageLogger.logNullParam(LoggerBuilder.class, "setAttributes", "attributes");
+      return this;
+    }
+    this.attributes = attributes;
+    return this;
+  }
+
+  @Override
   public SdkLogger build() {
     return registry.get(
-        instrumentationScopeName, instrumentationScopeVersion, schemaUrl, Attributes.empty());
+        instrumentationScopeName, instrumentationScopeVersion, schemaUrl, attributes);
   }
 }

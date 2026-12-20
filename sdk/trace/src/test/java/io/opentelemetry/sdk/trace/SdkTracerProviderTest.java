@@ -24,6 +24,7 @@ import io.opentelemetry.internal.testing.slf4j.SuppressLogger;
 import io.opentelemetry.sdk.common.Clock;
 import io.opentelemetry.sdk.common.CompletableResultCode;
 import io.opentelemetry.sdk.common.InstrumentationScopeInfo;
+import io.opentelemetry.sdk.common.internal.ComponentRegistry;
 import io.opentelemetry.sdk.common.internal.ExceptionAttributeResolver;
 import io.opentelemetry.sdk.common.internal.ScopeConfigurator;
 import io.opentelemetry.sdk.resources.Resource;
@@ -183,14 +184,43 @@ class SdkTracerProviderTest {
         InstrumentationScopeInfo.builder("theName")
             .setVersion("theVersion")
             .setSchemaUrl("http://url")
+            .setAttributes(Attributes.builder().put("key", "value").build())
             .build();
     Tracer tracer =
         tracerProvider
             .tracerBuilder(expected.getName())
             .setInstrumentationVersion(expected.getVersion())
             .setSchemaUrl(expected.getSchemaUrl())
+            .setAttributes(expected.getAttributes())
             .build();
     assertThat(((SdkTracer) tracer).getInstrumentationScopeInfo()).isEqualTo(expected);
+  }
+
+  @Test
+  @SuppressLogger(ComponentRegistry.class)
+  void scopeAttributes_NotPartOfTracerIdentity() {
+    Attributes attributes = Attributes.builder().put("key", "value").build();
+    Tracer tracer = tracerProvider.tracerBuilder("test").setAttributes(attributes).build();
+
+    // Same name, version, and schema URL resolves to the same tracer regardless of attributes, and
+    // the attributes of the first tracer obtained are retained.
+    assertThat(tracerProvider.tracerBuilder("test").build()).isSameAs(tracer);
+    assertThat(
+            tracerProvider
+                .tracerBuilder("test")
+                .setAttributes(Attributes.builder().put("key", "other").build())
+                .build())
+        .isSameAs(tracer);
+    assertThat(((SdkTracer) tracer).getInstrumentationScopeInfo().getAttributes())
+        .isEqualTo(attributes);
+  }
+
+  @Test
+  void scopeAttributes_Null() {
+    Tracer tracer = tracerProvider.tracerBuilder("test").setAttributes(null).build();
+
+    assertThat(((SdkTracer) tracer).getInstrumentationScopeInfo().getAttributes())
+        .isEqualTo(Attributes.empty());
   }
 
   @Test

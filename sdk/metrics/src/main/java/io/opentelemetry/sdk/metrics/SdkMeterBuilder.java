@@ -8,6 +8,7 @@ package io.opentelemetry.sdk.metrics;
 import io.opentelemetry.api.common.Attributes;
 import io.opentelemetry.api.metrics.Meter;
 import io.opentelemetry.api.metrics.MeterBuilder;
+import io.opentelemetry.common.impl.ApiUsageLogger;
 import io.opentelemetry.sdk.common.internal.ComponentRegistry;
 import javax.annotation.Nullable;
 
@@ -17,6 +18,7 @@ class SdkMeterBuilder implements MeterBuilder {
   private final String instrumentationScopeName;
   @Nullable private String instrumentationScopeVersion;
   @Nullable private String schemaUrl;
+  private Attributes attributes = Attributes.empty();
 
   SdkMeterBuilder(ComponentRegistry<SdkMeter> registry, String instrumentationScopeName) {
     this.registry = registry;
@@ -36,8 +38,18 @@ class SdkMeterBuilder implements MeterBuilder {
   }
 
   @Override
+  public MeterBuilder setAttributes(Attributes attributes) {
+    if (attributes == null) {
+      ApiUsageLogger.logNullParam(MeterBuilder.class, "setAttributes", "attributes");
+      return this;
+    }
+    this.attributes = attributes;
+    return this;
+  }
+
+  @Override
   public Meter build() {
     return registry.get(
-        instrumentationScopeName, instrumentationScopeVersion, schemaUrl, Attributes.empty());
+        instrumentationScopeName, instrumentationScopeVersion, schemaUrl, attributes);
   }
 }
