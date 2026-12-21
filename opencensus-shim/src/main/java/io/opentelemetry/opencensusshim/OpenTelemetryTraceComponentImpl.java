@@ -31,6 +31,12 @@ public final class OpenTelemetryTraceComponentImpl extends TraceComponent {
   private final PropagationComponent propagationComponent =
       new OpenTelemetryPropagationComponentImpl();
   private final ExportComponent noopExportComponent = ExportComponent.newNoopExportComponent();
+
+  static {
+    // Register the gRPC context bridge as early as possible.
+    GrpcContextStorage.install();
+  }
+
   private final Clock clock;
   private final TraceConfig traceConfig = makeTraceConfig();
   private final Tracer tracer;

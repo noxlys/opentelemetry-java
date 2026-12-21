@@ -18,9 +18,11 @@ dependencies {
   api("io.opencensus:opencensus-api")
   api("io.opencensus:opencensus-impl-core")
   api("io.opencensus:opencensus-exporter-metrics-util")
+  compileOnly("io.grpc:grpc-api")
 
   testImplementation(project(":sdk:all"))
   testImplementation(project(":sdk:testing"))
+  testImplementation("io.grpc:grpc-api")
 
   testImplementation("io.opencensus:opencensus-impl")
   testImplementation("io.opencensus:opencensus-contrib-exemplar-util")

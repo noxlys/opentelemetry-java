@@ -40,7 +40,8 @@ public final class OpenTelemetryContextManager implements ContextManager {
 
   @Override
   public ContextHandle currentContext() {
-    return wrapContext(Context.current());
+    Context context = GrpcContextStorage.withGrpcSpan(Context.current());
+    return wrapContext(context == null ? Context.root() : context);
   }
 
   @Override
