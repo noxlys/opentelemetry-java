@@ -30,7 +30,7 @@ final class TracerSharedState {
   private final SdkResourceProvider resourceProvider;
 
   private final Supplier<SpanLimits> spanLimitsSupplier;
-  private final Sampler sampler;
+  private volatile Sampler sampler;
   private final SpanProcessor activeSpanProcessor;
   private final ExceptionAttributeResolver exceptionAttributeResolver;
   private final SdkTracerInstrumentation tracerInstrumentation;
@@ -91,6 +91,11 @@ final class TracerSharedState {
   /** Returns the configured {@link Sampler}. */
   Sampler getSampler() {
     return sampler;
+  }
+
+  /** Updates the {@link Sampler} used for sampling newly created spans. */
+  void setSampler(Sampler sampler) {
+    this.sampler = sampler;
   }
 
   /**

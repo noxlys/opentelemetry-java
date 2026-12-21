@@ -1,2 +1,4 @@
 Comparing source compatibility of opentelemetry-sdk-trace-1.70.0-SNAPSHOT.jar against opentelemetry-sdk-trace-1.69.1.jar
-No changes.
+***  MODIFIED CLASS: PUBLIC FINAL io.opentelemetry.sdk.trace.SdkTracerProvider  (not serializable)
+	===  CLASS FILE FORMAT VERSION: 52.0 <- 52.0
+	+++  NEW METHOD: PUBLIC(+) void setSampler(io.opentelemetry.sdk.trace.samplers.Sampler)

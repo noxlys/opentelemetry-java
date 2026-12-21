@@ -5,6 +5,8 @@
 
 package io.opentelemetry.sdk.trace;
 
+import static java.util.Objects.requireNonNull;
+
 import io.opentelemetry.api.common.AttributeKey;
 import io.opentelemetry.api.metrics.MeterProvider;
 import io.opentelemetry.api.trace.Tracer;
@@ -130,6 +132,20 @@ public final class SdkTracerProvider implements TracerProvider, Closeable {
   /** Returns the configured {@link Sampler}. */
   public Sampler getSampler() {
     return sharedState.getSampler();
+  }
+
+  /**
+   * Updates the {@link Sampler} used for sampling newly created spans.
+   *
+   * <p>The {@code sampler} must be thread-safe and return immediately (no remote calls, as
+   * contention free as possible). The previous sampler is not shut down when it is replaced.
+   *
+   * @param sampler the new {@link Sampler} to use for sampling traces.
+   * @since 1.70.0
+   */
+  public void setSampler(Sampler sampler) {
+    requireNonNull(sampler, "sampler");
+    sharedState.setSampler(sampler);
   }
 
   /**

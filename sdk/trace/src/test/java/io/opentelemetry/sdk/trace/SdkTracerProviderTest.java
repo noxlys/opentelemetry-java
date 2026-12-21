@@ -27,6 +27,9 @@ import io.opentelemetry.sdk.common.InstrumentationScopeInfo;
 import io.opentelemetry.sdk.common.internal.ExceptionAttributeResolver;
 import io.opentelemetry.sdk.common.internal.ScopeConfigurator;
 import io.opentelemetry.sdk.resources.Resource;
+import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter;
+import io.opentelemetry.sdk.trace.data.SpanData;
+import io.opentelemetry.sdk.trace.export.SimpleSpanProcessor;
 import io.opentelemetry.sdk.trace.internal.SdkTracerProviderUtil;
 import io.opentelemetry.sdk.trace.internal.TracerConfig;
 import io.opentelemetry.sdk.trace.samplers.Sampler;
@@ -84,6 +87,39 @@ class SdkTracerProviderTest {
   @Test
   void builder_configureSampler_null() {
     assertThatThrownBy(() -> SdkTracerProvider.builder().setSampler(null))
+        .isInstanceOf(NullPointerException.class)
+        .hasMessage("sampler");
+  }
+
+  @Test
+  void setSampler() {
+    InMemorySpanExporter exporter = InMemorySpanExporter.create();
+    SdkTracerProvider tracerProvider =
+        SdkTracerProvider.builder()
+            .setSampler(Sampler.alwaysOff())
+            .addSpanProcessor(SimpleSpanProcessor.create(exporter))
+            .build();
+    Tracer tracer = tracerProvider.get("test");
+
+    tracer.spanBuilder("dropped").startSpan().end();
+    assertThat(exporter.getFinishedSpanItems()).isEmpty();
+
+    tracerProvider.setSampler(Sampler.alwaysOn());
+    assertThat(tracerProvider.getSampler()).isSameAs(Sampler.alwaysOn());
+    tracer.spanBuilder("recorded").startSpan().end();
+    assertThat(exporter.getFinishedSpanItems())
+        .extracting(SpanData::getName)
+        .containsExactly("recorded");
+
+    tracerProvider.setSampler(Sampler.alwaysOff());
+    assertThat(tracerProvider.getSampler()).isSameAs(Sampler.alwaysOff());
+    tracer.spanBuilder("dropped again").startSpan().end();
+    assertThat(exporter.getFinishedSpanItems()).hasSize(1);
+  }
+
+  @Test
+  void setSampler_null() {
+    assertThatThrownBy(() -> tracerProvider.setSampler(null))
         .isInstanceOf(NullPointerException.class)
         .hasMessage("sampler");
   }
