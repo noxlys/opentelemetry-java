@@ -17,6 +17,7 @@ import io.opentelemetry.sdk.metrics.internal.aggregator.DoubleBase2ExponentialHi
 import io.opentelemetry.sdk.metrics.internal.descriptor.InstrumentDescriptor;
 import io.opentelemetry.sdk.metrics.internal.exemplar.ExemplarFilterInternal;
 import io.opentelemetry.sdk.metrics.internal.exemplar.ExemplarReservoirFactory;
+import javax.annotation.Nullable;
 
 /**
  * Exponential bucket histogram aggregation configuration.
@@ -68,15 +69,18 @@ public final class Base2ExponentialHistogramAggregation implements Aggregation, 
   public <T extends PointData> Aggregator<T> createAggregator(
       InstrumentDescriptor instrumentDescriptor,
       ExemplarFilterInternal exemplarFilter,
-      MemoryMode memoryMode) {
+      MemoryMode memoryMode,
+      @Nullable ExemplarReservoirFactory exemplarReservoirFactory) {
     return (Aggregator<T>)
         new DoubleBase2ExponentialHistogramAggregator(
             ExemplarReservoirFactory.filtered(
                 exemplarFilter,
-                ExemplarReservoirFactory.fixedSizeReservoir(
-                    Clock.getDefault(),
-                    Runtime.getRuntime().availableProcessors(),
-                    RandomSupplier.platformDefault())),
+                exemplarReservoirFactory != null
+                    ? exemplarReservoirFactory
+                    : ExemplarReservoirFactory.fixedSizeReservoir(
+                        Clock.getDefault(),
+                        Runtime.getRuntime().availableProcessors(),
+                        RandomSupplier.platformDefault())),
             maxBuckets,
             maxScale,
             recordMinMax,

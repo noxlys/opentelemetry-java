@@ -97,7 +97,10 @@ public class SynchronousMetricStorageTest {
         spy(
             ((AggregatorFactory) Aggregation.sum())
                 .createAggregator(
-                    DESCRIPTOR, asExemplarFilterInternal(ExemplarFilter.alwaysOff()), memoryMode));
+                    DESCRIPTOR,
+                    asExemplarFilterInternal(ExemplarFilter.alwaysOff()),
+                    memoryMode,
+                    /* exemplarReservoirFactory= */ null));
   }
 
   @ParameterizedTest

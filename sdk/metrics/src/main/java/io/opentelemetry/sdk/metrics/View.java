@@ -6,6 +6,7 @@
 package io.opentelemetry.sdk.metrics;
 
 import com.google.auto.value.AutoValue;
+import io.opentelemetry.sdk.metrics.internal.exemplar.ExemplarReservoirFactory;
 import java.util.StringJoiner;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -34,9 +35,16 @@ public abstract class View {
       Aggregation aggregation,
       Predicate<String> attributeFilter,
       int cardinalityLimit,
-      @Nullable Boolean enabled) {
+      @Nullable Boolean enabled,
+      @Nullable ExemplarReservoirFactory exemplarReservoirFactory) {
     return new AutoValue_View(
-        name, description, aggregation, attributeFilter, cardinalityLimit, enabled);
+        name,
+        description,
+        aggregation,
+        attributeFilter,
+        cardinalityLimit,
+        enabled,
+        exemplarReservoirFactory);
   }
 
   View() {}
@@ -80,6 +88,13 @@ public abstract class View {
   @Nullable
   abstract Boolean getEnabled();
 
+  /**
+   * Returns the {@link ExemplarReservoirFactory} configured for this view, or {@code null} if not
+   * explicitly configured.
+   */
+  @Nullable
+  abstract ExemplarReservoirFactory getExemplarReservoirFactory();
+
   @Override
   public final String toString() {
     StringJoiner joiner = new StringJoiner(", ", "View{", "}");
@@ -94,6 +109,9 @@ public abstract class View {
     joiner.add("cardinalityLimit=" + getCardinalityLimit());
     if (getEnabled() != null) {
       joiner.add("enabled=" + getEnabled());
+    }
+    if (getExemplarReservoirFactory() != null) {
+      joiner.add("exemplarReservoirFactory=" + getExemplarReservoirFactory());
     }
     return joiner.toString();
   }

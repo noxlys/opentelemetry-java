@@ -117,7 +117,10 @@ public abstract class AsynchronousMetricStorage<T extends PointData> implements 
     Aggregator<T> aggregator =
         ((AggregatorFactory) view.getAggregation())
             .createAggregator(
-                instrumentDescriptor, exemplarFilter, registeredReader.getReader().getMemoryMode());
+                instrumentDescriptor,
+                exemplarFilter,
+                registeredReader.getReader().getMemoryMode(),
+                registeredView.getExemplarReservoirFactory());
     UnaryOperator<Attributes> attributesFilter = registeredView.getAttributesFilter();
     int cardinalityLimit = registeredView.getCardinalityLimit();
     return aggregationTemporality == AggregationTemporality.DELTA

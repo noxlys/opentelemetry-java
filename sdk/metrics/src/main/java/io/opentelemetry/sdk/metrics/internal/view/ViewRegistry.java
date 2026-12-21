@@ -225,7 +225,8 @@ public final class ViewRegistry {
         AttributesFilters.byAdvice(requireNonNull(advice.getAttributes())),
         registeredView.getCardinalityLimit(),
         registeredView.getViewSourceInfo(),
-        registeredView.getEnabled());
+        registeredView.getEnabled(),
+        registeredView.getExemplarReservoirFactory());
   }
 
   private static RegisteredView applyDropAggregation(RegisteredView registeredView) {
@@ -247,12 +248,17 @@ public final class ViewRegistry {
     if (registeredView.getEnabled() != null) {
       SdkMeterProviderUtil.setEnabled(viewBuilder, registeredView.getEnabled());
     }
+    if (registeredView.getExemplarReservoirFactory() != null) {
+      SdkMeterProviderUtil.setExemplarReservoir(
+          viewBuilder, registeredView.getExemplarReservoirFactory());
+    }
     return RegisteredView.create(
         registeredView.getInstrumentSelector(),
         viewBuilder.build(),
         registeredView.getAttributesFilter(),
         registeredView.getCardinalityLimit(),
         registeredView.getViewSourceInfo(),
-        registeredView.getEnabled());
+        registeredView.getEnabled(),
+        registeredView.getExemplarReservoirFactory());
   }
 }

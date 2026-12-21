@@ -18,6 +18,7 @@ import io.opentelemetry.sdk.metrics.internal.aggregator.LongLastValueAggregator;
 import io.opentelemetry.sdk.metrics.internal.descriptor.InstrumentDescriptor;
 import io.opentelemetry.sdk.metrics.internal.exemplar.ExemplarFilterInternal;
 import io.opentelemetry.sdk.metrics.internal.exemplar.ExemplarReservoirFactory;
+import javax.annotation.Nullable;
 
 /**
  * Last-value aggregation configuration.
@@ -40,15 +41,18 @@ public final class LastValueAggregation implements Aggregation, AggregatorFactor
   public <T extends PointData> Aggregator<T> createAggregator(
       InstrumentDescriptor instrumentDescriptor,
       ExemplarFilterInternal exemplarFilter,
-      MemoryMode memoryMode) {
+      MemoryMode memoryMode,
+      @Nullable ExemplarReservoirFactory exemplarReservoirFactory) {
 
     ExemplarReservoirFactory reservoirFactory =
         ExemplarReservoirFactory.filtered(
             exemplarFilter,
-            ExemplarReservoirFactory.fixedSizeReservoir(
-                Clock.getDefault(),
-                Runtime.getRuntime().availableProcessors(),
-                RandomSupplier.platformDefault()));
+            exemplarReservoirFactory != null
+                ? exemplarReservoirFactory
+                : ExemplarReservoirFactory.fixedSizeReservoir(
+                    Clock.getDefault(),
+                    Runtime.getRuntime().availableProcessors(),
+                    RandomSupplier.platformDefault()));
 
     switch (instrumentDescriptor.getValueType()) {
       case LONG:

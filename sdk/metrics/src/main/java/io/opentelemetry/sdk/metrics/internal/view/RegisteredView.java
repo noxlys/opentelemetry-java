@@ -10,6 +10,7 @@ import io.opentelemetry.api.common.Attributes;
 import io.opentelemetry.sdk.metrics.InstrumentSelector;
 import io.opentelemetry.sdk.metrics.View;
 import io.opentelemetry.sdk.metrics.internal.debug.SourceInfo;
+import io.opentelemetry.sdk.metrics.internal.exemplar.ExemplarReservoirFactory;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import javax.annotation.concurrent.Immutable;
@@ -30,7 +31,7 @@ public abstract class RegisteredView {
       UnaryOperator<Attributes> attributesFilter,
       int cardinalityLimit,
       SourceInfo viewSourceInfo) {
-    return create(selector, view, attributesFilter, cardinalityLimit, viewSourceInfo, null);
+    return create(selector, view, attributesFilter, cardinalityLimit, viewSourceInfo, null, null);
   }
 
   public static RegisteredView create(
@@ -40,8 +41,26 @@ public abstract class RegisteredView {
       int cardinalityLimit,
       SourceInfo viewSourceInfo,
       @Nullable Boolean enabled) {
+    return create(
+        selector, view, attributesFilter, cardinalityLimit, viewSourceInfo, enabled, null);
+  }
+
+  public static RegisteredView create(
+      InstrumentSelector selector,
+      View view,
+      UnaryOperator<Attributes> attributesFilter,
+      int cardinalityLimit,
+      SourceInfo viewSourceInfo,
+      @Nullable Boolean enabled,
+      @Nullable ExemplarReservoirFactory exemplarReservoirFactory) {
     return new AutoValue_RegisteredView(
-        selector, view, attributesFilter, cardinalityLimit, viewSourceInfo, enabled);
+        selector,
+        view,
+        attributesFilter,
+        cardinalityLimit,
+        viewSourceInfo,
+        enabled,
+        exemplarReservoirFactory);
   }
 
   RegisteredView() {}
@@ -71,6 +90,13 @@ public abstract class RegisteredView {
    */
   @Nullable
   public abstract Boolean getEnabled();
+
+  /**
+   * The {@link ExemplarReservoirFactory} configured on the view, or {@code null} if not explicitly
+   * configured.
+   */
+  @Nullable
+  public abstract ExemplarReservoirFactory getExemplarReservoirFactory();
 
   @Override
   public final String toString() {

@@ -9,6 +9,8 @@ import io.opentelemetry.sdk.common.export.MemoryMode;
 import io.opentelemetry.sdk.metrics.data.PointData;
 import io.opentelemetry.sdk.metrics.internal.descriptor.InstrumentDescriptor;
 import io.opentelemetry.sdk.metrics.internal.exemplar.ExemplarFilterInternal;
+import io.opentelemetry.sdk.metrics.internal.exemplar.ExemplarReservoirFactory;
+import javax.annotation.Nullable;
 
 /**
  * An internal interface for returning an Aggregator from an Aggregation.
@@ -27,17 +29,21 @@ public interface AggregatorFactory {
    *     measurements.
    * @param exemplarFilter the filter on which measurements should turn into exemplars
    * @param memoryMode The {@link MemoryMode} the aggregator will use
+   * @param exemplarReservoirFactory the {@link ExemplarReservoirFactory} to use instead of the
+   *     aggregation's default, or {@code null} to use the default
    * @return a new {@link Aggregator}. {@link Aggregator#drop()} indicates no measurements should be
    *     recorded.
    */
   <T extends PointData> Aggregator<T> createAggregator(
       InstrumentDescriptor instrumentDescriptor,
       ExemplarFilterInternal exemplarFilter,
-      MemoryMode memoryMode);
+      MemoryMode memoryMode,
+      @Nullable ExemplarReservoirFactory exemplarReservoirFactory);
 
   /**
    * Determine if the {@link Aggregator} produced by {@link #createAggregator(InstrumentDescriptor,
-   * ExemplarFilterInternal, MemoryMode)} is compatible with the {@code instrumentDescriptor}.
+   * ExemplarFilterInternal, MemoryMode, ExemplarReservoirFactory)} is compatible with the {@code
+   * instrumentDescriptor}.
    */
   boolean isCompatibleWithInstrument(InstrumentDescriptor instrumentDescriptor);
 }

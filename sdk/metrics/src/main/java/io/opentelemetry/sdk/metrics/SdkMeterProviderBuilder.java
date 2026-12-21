@@ -172,7 +172,8 @@ public final class SdkMeterProviderBuilder {
             AttributesFilters.byKeyName(view.getAttributeFilter()),
             view.getCardinalityLimit(),
             SourceInfo.fromCurrentStack(),
-            view.getEnabled()));
+            view.getEnabled(),
+            view.getExemplarReservoirFactory()));
     return this;
   }
 

@@ -11,6 +11,7 @@ import io.opentelemetry.sdk.common.internal.ScopeConfigurator;
 import io.opentelemetry.sdk.metrics.SdkMeterProvider;
 import io.opentelemetry.sdk.metrics.SdkMeterProviderBuilder;
 import io.opentelemetry.sdk.metrics.ViewBuilder;
+import io.opentelemetry.sdk.metrics.internal.exemplar.ExemplarReservoirFactory;
 import io.opentelemetry.sdk.resources.internal.SdkResourceProvider;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -113,6 +114,21 @@ public final class SdkMeterProviderUtil {
       method.invoke(viewBuilder, enabled);
     } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException e) {
       throw new IllegalStateException("Error calling setEnabled on ViewBuilder", e);
+    }
+    return viewBuilder;
+  }
+
+  /** Reflectively set the {@link ExemplarReservoirFactory} on the {@link ViewBuilder}. */
+  public static ViewBuilder setExemplarReservoir(
+      ViewBuilder viewBuilder, ExemplarReservoirFactory exemplarReservoirFactory) {
+    try {
+      Method method =
+          ViewBuilder.class.getDeclaredMethod(
+              "setExemplarReservoir", ExemplarReservoirFactory.class);
+      method.setAccessible(true);
+      method.invoke(viewBuilder, exemplarReservoirFactory);
+    } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException e) {
+      throw new IllegalStateException("Error calling setExemplarReservoir on ViewBuilder", e);
     }
     return viewBuilder;
   }

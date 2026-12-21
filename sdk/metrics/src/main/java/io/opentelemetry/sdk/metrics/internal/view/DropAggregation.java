@@ -12,6 +12,8 @@ import io.opentelemetry.sdk.metrics.internal.aggregator.Aggregator;
 import io.opentelemetry.sdk.metrics.internal.aggregator.AggregatorFactory;
 import io.opentelemetry.sdk.metrics.internal.descriptor.InstrumentDescriptor;
 import io.opentelemetry.sdk.metrics.internal.exemplar.ExemplarFilterInternal;
+import io.opentelemetry.sdk.metrics.internal.exemplar.ExemplarReservoirFactory;
+import javax.annotation.Nullable;
 
 /**
  * Configuration representing no aggregation.
@@ -34,7 +36,8 @@ public final class DropAggregation implements Aggregation, AggregatorFactory {
   public <T extends PointData> Aggregator<T> createAggregator(
       InstrumentDescriptor instrumentDescriptor,
       ExemplarFilterInternal exemplarFilter,
-      MemoryMode memoryMode) {
+      MemoryMode memoryMode,
+      @Nullable ExemplarReservoirFactory exemplarReservoirFactory) {
     return (Aggregator<T>) Aggregator.drop();
   }
 

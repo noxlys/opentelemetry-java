@@ -62,7 +62,8 @@ class Base2ExponentialHistogramAggregationTest {
                     InstrumentValueType.DOUBLE,
                     Advice.empty()),
                 asExemplarFilterInternal(ExemplarFilter.alwaysOff()),
-                MemoryMode.IMMUTABLE_DATA);
+                MemoryMode.IMMUTABLE_DATA,
+                /* exemplarReservoirFactory= */ null);
     AggregatorHandle<ExponentialHistogramPointData> handle = aggregator.createHandle(0);
     // Record max range
     handle.recordDouble(Double.MIN_VALUE, Attributes.empty(), Context.current());

@@ -17,6 +17,7 @@ import io.opentelemetry.sdk.metrics.internal.descriptor.InstrumentDescriptor;
 import io.opentelemetry.sdk.metrics.internal.exemplar.ExemplarFilterInternal;
 import io.opentelemetry.sdk.metrics.internal.exemplar.ExemplarReservoirFactory;
 import java.util.List;
+import javax.annotation.Nullable;
 
 /**
  * Explicit bucket histogram aggregation configuration.
@@ -55,15 +56,18 @@ public final class ExplicitBucketHistogramAggregation implements Aggregation, Ag
   public <T extends PointData> Aggregator<T> createAggregator(
       InstrumentDescriptor instrumentDescriptor,
       ExemplarFilterInternal exemplarFilter,
-      MemoryMode memoryMode) {
+      MemoryMode memoryMode,
+      @Nullable ExemplarReservoirFactory exemplarReservoirFactory) {
     return (Aggregator<T>)
         new DoubleExplicitBucketHistogramAggregator(
             bucketBoundaryArray,
             recordMinMax,
             ExemplarReservoirFactory.filtered(
                 exemplarFilter,
-                ExemplarReservoirFactory.histogramBucketReservoir(
-                    Clock.getDefault(), bucketBoundaries)),
+                exemplarReservoirFactory != null
+                    ? exemplarReservoirFactory
+                    : ExemplarReservoirFactory.histogramBucketReservoir(
+                        Clock.getDefault(), bucketBoundaries)),
             memoryMode);
   }
 

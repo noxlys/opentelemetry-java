@@ -9,6 +9,7 @@ import io.opentelemetry.sdk.common.export.MemoryMode;
 import io.opentelemetry.sdk.common.internal.IncludeExcludePredicate;
 import io.opentelemetry.sdk.metrics.internal.SdkMeterProviderUtil;
 import io.opentelemetry.sdk.metrics.internal.aggregator.AggregatorFactory;
+import io.opentelemetry.sdk.metrics.internal.exemplar.ExemplarReservoirFactory;
 import io.opentelemetry.sdk.metrics.internal.state.MetricStorage;
 import io.opentelemetry.sdk.metrics.internal.view.StringPredicates;
 import java.util.Collections;
@@ -30,6 +31,7 @@ public final class ViewBuilder {
   private Predicate<String> attributeFilter = StringPredicates.ALL;
   private int cardinalityLimit = MetricStorage.DEFAULT_MAX_CARDINALITY;
   @Nullable private Boolean enabled;
+  @Nullable private ExemplarReservoirFactory exemplarReservoirFactory;
 
   ViewBuilder() {}
 
@@ -140,10 +142,32 @@ public final class ViewBuilder {
     return this;
   }
 
+  /**
+   * Sets the {@link ExemplarReservoirFactory} used to create exemplar reservoirs for the metric
+   * stream produced by this view.
+   *
+   * <p>This method is experimental so not public. You may reflectively call it using {@link
+   * SdkMeterProviderUtil#setExemplarReservoir(ViewBuilder, ExemplarReservoirFactory)}.
+   *
+   * @param exemplarReservoirFactory the exemplar reservoir factory
+   */
+  ViewBuilder setExemplarReservoir(ExemplarReservoirFactory exemplarReservoirFactory) {
+    this.exemplarReservoirFactory =
+        Objects.requireNonNull(exemplarReservoirFactory, "exemplarReservoirFactory");
+    return this;
+  }
+
   /** Returns a {@link View} with the configuration of this builder. */
   public View build() {
     // TODO(jack-berg): Before stabilizing enabled, decide whether to reject views that explicitly
     // configure both enabled=false and an aggregation.
-    return View.create(name, description, aggregation, attributeFilter, cardinalityLimit, enabled);
+    return View.create(
+        name,
+        description,
+        aggregation,
+        attributeFilter,
+        cardinalityLimit,
+        enabled,
+        exemplarReservoirFactory);
   }
 }
