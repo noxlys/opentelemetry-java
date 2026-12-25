@@ -6,6 +6,7 @@
 package io.opentelemetry.sdk.autoconfigure.declarativeconfig.internal;
 
 import io.opentelemetry.api.config.DeclarativeConfigException;
+import io.opentelemetry.common.ComponentLoader;
 import java.util.Map;
 import javax.annotation.Nullable;
 
@@ -26,8 +27,16 @@ public final class DeclarativeConfigurationMapperUtil {
    * @return the converted value
    */
   public static <T> T convert(Object value, Class<T> targetType) {
+    return convert(value, targetType, DeclarativeConfigProviderLoader.defaultComponentLoader());
+  }
+
+  /**
+   * Convert a value to an instance of {@code targetType} using the mapper resolved with {@code
+   * componentLoader}.
+   */
+  public static <T> T convert(Object value, Class<T> targetType, ComponentLoader componentLoader) {
     try {
-      return DeclarativeConfigProviderLoader.getMapper().convert(value, targetType);
+      return DeclarativeConfigProviderLoader.getMapper(componentLoader).convert(value, targetType);
     } catch (DeclarativeConfigException e) {
       throw e;
     } catch (RuntimeException e) {
@@ -43,8 +52,17 @@ public final class DeclarativeConfigurationMapperUtil {
    */
   @Nullable
   public static Map<String, Object> toMap(Object value) {
+    return toMap(value, DeclarativeConfigProviderLoader.defaultComponentLoader());
+  }
+
+  /**
+   * Convert a model or parsed configuration value to a map using the mapper resolved with {@code
+   * componentLoader}.
+   */
+  @Nullable
+  public static Map<String, Object> toMap(Object value, ComponentLoader componentLoader) {
     try {
-      return DeclarativeConfigProviderLoader.getMapper().toMap(value);
+      return DeclarativeConfigProviderLoader.getMapper(componentLoader).toMap(value);
     } catch (DeclarativeConfigException e) {
       throw e;
     } catch (RuntimeException e) {

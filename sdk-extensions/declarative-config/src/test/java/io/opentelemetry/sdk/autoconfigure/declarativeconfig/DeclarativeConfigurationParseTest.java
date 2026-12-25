@@ -7,8 +7,14 @@ package io.opentelemetry.sdk.autoconfigure.declarativeconfig;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import io.opentelemetry.api.config.DeclarativeConfigException;
+import io.opentelemetry.common.ComponentLoader;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.AggregationModel;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.AttributeLimitsModel;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.AttributeNameValueModel;
@@ -21,6 +27,8 @@ import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.SpanExporterMo
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.SpanProcessorModel;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.TraceIdRatioBasedSamplerModel;
 import io.opentelemetry.sdk.autoconfigure.declarativeconfig.model.TracerProviderModel;
+import io.opentelemetry.sdk.autoconfigure.spi.internal.DeclarativeConfigurationMapper;
+import io.opentelemetry.sdk.autoconfigure.spi.internal.DeclarativeConfigurationYamlParser;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.AbstractMap;
@@ -45,6 +53,28 @@ class DeclarativeConfigurationParseTest {
                 new ByteArrayInputStream("foo".getBytes(StandardCharsets.UTF_8))))
         .isInstanceOf(DeclarativeConfigException.class)
         .hasMessage("Unable to parse configuration input stream");
+  }
+
+  @Test
+  void parse_resolvesYamlParserAndMapperWithSuppliedLoader() {
+    DeclarativeConfigurationYamlParser parser = mock(DeclarativeConfigurationYamlParser.class);
+    DeclarativeConfigurationMapper mapper = mock(DeclarativeConfigurationMapper.class);
+    ComponentLoader componentLoader = mock(ComponentLoader.class);
+    Object yaml = new HashMap<String, Object>();
+    OpenTelemetryConfigurationModel model = new OpenTelemetryConfigurationModel();
+    when(componentLoader.load(DeclarativeConfigurationYamlParser.class))
+        .thenReturn(Collections.singletonList(parser));
+    when(componentLoader.load(DeclarativeConfigurationMapper.class))
+        .thenReturn(Collections.singletonList(mapper));
+    when(parser.parse(any(), anyMap(), anyMap())).thenReturn(yaml);
+    when(mapper.convert(yaml, OpenTelemetryConfigurationModel.class)).thenReturn(model);
+
+    assertThat(
+            DeclarativeConfiguration.parse(
+                new ByteArrayInputStream("".getBytes(StandardCharsets.UTF_8)), componentLoader))
+        .isSameAs(model);
+    verify(parser).parse(any(), anyMap(), anyMap());
+    verify(mapper).convert(yaml, OpenTelemetryConfigurationModel.class);
   }
 
   @Test

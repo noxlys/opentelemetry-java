@@ -15,6 +15,8 @@ import static org.mockito.Mockito.when;
 import io.github.netmikey.logunit.api.LogCapturer;
 import io.opentelemetry.api.config.DeclarativeConfigException;
 import io.opentelemetry.common.ComponentLoader;
+import io.opentelemetry.sdk.autoconfigure.spi.internal.DeclarativeConfigurationMapper;
+import io.opentelemetry.sdk.autoconfigure.spi.internal.DeclarativeConfigurationYamlParser;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.concurrent.atomic.AtomicReference;
@@ -41,6 +43,19 @@ class DeclarativeConfigProviderLoaderTest {
         .isSameAs(DeclarativeConfigProviderLoader.getMapper());
     assertThat(DeclarativeConfigProviderLoader.getYamlParser())
         .isSameAs(DeclarativeConfigProviderLoader.getYamlParser());
+  }
+
+  @Test
+  void resolvesParserAndMapperWithSuppliedLoader() {
+    DeclarativeConfigurationYamlParser parser = mock(DeclarativeConfigurationYamlParser.class);
+    DeclarativeConfigurationMapper mapper = mock(DeclarativeConfigurationMapper.class);
+    when(loader.load(DeclarativeConfigurationYamlParser.class))
+        .thenReturn(Collections.singletonList(parser));
+    when(loader.load(DeclarativeConfigurationMapper.class))
+        .thenReturn(Collections.singletonList(mapper));
+
+    assertThat(DeclarativeConfigProviderLoader.getYamlParser(loader)).isSameAs(parser);
+    assertThat(DeclarativeConfigProviderLoader.getMapper(loader)).isSameAs(mapper);
   }
 
   @Test

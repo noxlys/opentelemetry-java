@@ -13,6 +13,7 @@ import io.opentelemetry.common.impl.ConfigUtil;
 import io.opentelemetry.sdk.autoconfigure.spi.internal.DeclarativeConfigurationMapper;
 import io.opentelemetry.sdk.autoconfigure.spi.internal.DeclarativeConfigurationYamlParser;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -26,10 +27,18 @@ public final class DeclarativeConfigProviderLoader {
   private static final Logger LOGGER =
       Logger.getLogger(DeclarativeConfigProviderLoader.class.getName());
 
-  // TODO(jack-berg): Allow callers to supply the ComponentLoader used to resolve parser and mapper
-  // providers.
   private static final ComponentLoader COMPONENT_LOADER =
       ComponentLoader.forClassLoader(DeclarativeConfigProviderLoader.class.getClassLoader());
+
+  private static final String MISSING_MAPPER_MESSAGE =
+      "No DeclarativeConfigurationMapper provider is available. Add the optional "
+          + "opentelemetry-sdk-extension-declarative-config-jackson2 artifact or register a "
+          + "custom mapper provider.";
+
+  private static final String MISSING_YAML_PARSER_MESSAGE =
+      "No DeclarativeConfigurationYamlParser provider is available. Add the optional "
+          + "opentelemetry-sdk-extension-declarative-config-snakeyaml-engine2 artifact or register a "
+          + "custom parser provider.";
 
   private static final AtomicReference<DeclarativeConfigurationMapper> MAPPER =
       new AtomicReference<>();
@@ -38,26 +47,47 @@ public final class DeclarativeConfigProviderLoader {
 
   private DeclarativeConfigProviderLoader() {}
 
+  static ComponentLoader defaultComponentLoader() {
+    return COMPONENT_LOADER;
+  }
+
   /** Returns the cached model mapper, resolving it on first use. */
   public static DeclarativeConfigurationMapper getMapper() {
+    return getMapper(COMPONENT_LOADER);
+  }
+
+  /** Returns the model mapper resolved with {@code componentLoader}, without caching. */
+  public static DeclarativeConfigurationMapper getMapper(ComponentLoader componentLoader) {
+    if (Objects.equals(componentLoader, COMPONENT_LOADER)) {
+      return resolveProvider(
+          MAPPER, DeclarativeConfigurationMapper.class, componentLoader, MISSING_MAPPER_MESSAGE);
+    }
     return resolveProvider(
-        MAPPER,
+        new AtomicReference<>(),
         DeclarativeConfigurationMapper.class,
-        COMPONENT_LOADER,
-        "No DeclarativeConfigurationMapper provider is available. Add the optional "
-            + "opentelemetry-sdk-extension-declarative-config-jackson2 artifact or register a "
-            + "custom mapper provider.");
+        componentLoader,
+        MISSING_MAPPER_MESSAGE);
   }
 
   /** Returns the cached YAML parser, resolving it on first use. */
   public static DeclarativeConfigurationYamlParser getYamlParser() {
+    return getYamlParser(COMPONENT_LOADER);
+  }
+
+  /** Returns the YAML parser resolved with {@code componentLoader}, without caching. */
+  public static DeclarativeConfigurationYamlParser getYamlParser(ComponentLoader componentLoader) {
+    if (Objects.equals(componentLoader, COMPONENT_LOADER)) {
+      return resolveProvider(
+          YAML_PARSER,
+          DeclarativeConfigurationYamlParser.class,
+          componentLoader,
+          MISSING_YAML_PARSER_MESSAGE);
+    }
     return resolveProvider(
-        YAML_PARSER,
+        new AtomicReference<>(),
         DeclarativeConfigurationYamlParser.class,
-        COMPONENT_LOADER,
-        "No DeclarativeConfigurationYamlParser provider is available. Add the optional "
-            + "opentelemetry-sdk-extension-declarative-config-snakeyaml-engine2 artifact or register a "
-            + "custom parser provider.");
+        componentLoader,
+        MISSING_YAML_PARSER_MESSAGE);
   }
 
   static <T> T resolveProvider(

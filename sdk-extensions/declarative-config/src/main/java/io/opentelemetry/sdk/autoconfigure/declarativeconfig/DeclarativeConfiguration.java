@@ -60,6 +60,18 @@ public final class DeclarativeConfiguration {
   }
 
   /**
+   * Combines {@link #parse(InputStream, ComponentLoader)} and {@link
+   * #create(OpenTelemetryConfigurationModel, ComponentLoader)}.
+   *
+   * @throws DeclarativeConfigException if unable to parse or interpret
+   */
+  public static DeclarativeConfigResult parseAndCreate(
+      InputStream inputStream, ComponentLoader componentLoader) {
+    OpenTelemetryConfigurationModel configurationModel = parse(inputStream, componentLoader);
+    return create(configurationModel, componentLoader);
+  }
+
+  /**
    * Interpret the {@code configurationModel} to create {@link OpenTelemetrySdk} instance
    * corresponding to the configuration.
    *
@@ -125,12 +137,56 @@ public final class DeclarativeConfiguration {
     }
   }
 
+  /**
+   * Parse the {@code configuration} YAML and return the {@link OpenTelemetryConfigurationModel},
+   * using {@code componentLoader} to resolve the YAML parser and model mapper.
+   *
+   * <p>During parsing, environment variable and system property substitution is performed as
+   * defined in the <a
+   * href="https://opentelemetry.io/docs/specs/otel/configuration/data-model/#environment-variable-substitution">
+   * OpenTelemetry Configuration Data Model specification</a>.
+   *
+   * @throws DeclarativeConfigException if unable to parse
+   */
+  public static OpenTelemetryConfigurationModel parse(
+      InputStream configuration, ComponentLoader componentLoader) {
+    try {
+      return parse(configuration, System.getenv(), System.getProperties(), componentLoader);
+    } catch (DeclarativeConfigException e) {
+      throw e;
+    } catch (RuntimeException e) {
+      throw new DeclarativeConfigException("Unable to parse configuration input stream", e);
+    }
+  }
+
   // Visible for testing
   static OpenTelemetryConfigurationModel parse(
       InputStream configuration,
       Map<String, String> environmentVariables,
       Map<Object, Object> systemProperties) {
     Object yamlObj = loadYaml(configuration, environmentVariables, systemProperties);
+    return convertToModel(yamlObj);
+  }
+
+  private static OpenTelemetryConfigurationModel parse(
+      InputStream configuration,
+      Map<String, String> environmentVariables,
+      Map<Object, Object> systemProperties,
+      ComponentLoader componentLoader) {
+    Object yamlObj =
+        loadYaml(configuration, environmentVariables, systemProperties, componentLoader);
+    OpenTelemetryConfigurationModel model;
+    try {
+      model =
+          DeclarativeConfigurationMapperUtil.convert(
+              yamlObj, OpenTelemetryConfigurationModel.class, componentLoader);
+    } catch (DeclarativeConfigException e) {
+      throw new DeclarativeConfigException("Unable to parse configuration input stream", e);
+    }
+    return Objects.requireNonNull(model, "Unable to map configuration to model");
+  }
+
+  private static OpenTelemetryConfigurationModel convertToModel(Object yamlObj) {
     OpenTelemetryConfigurationModel model;
     try {
       model =
@@ -149,6 +205,21 @@ public final class DeclarativeConfiguration {
       Map<Object, Object> systemProperties) {
     try {
       return DeclarativeConfigProviderLoader.getYamlParser()
+          .parse(inputStream, environmentVariables, systemProperties);
+    } catch (DeclarativeConfigException e) {
+      throw e;
+    } catch (RuntimeException e) {
+      throw new DeclarativeConfigException("Unable to parse configuration input stream", e);
+    }
+  }
+
+  private static Object loadYaml(
+      InputStream inputStream,
+      Map<String, String> environmentVariables,
+      Map<Object, Object> systemProperties,
+      ComponentLoader componentLoader) {
+    try {
+      return DeclarativeConfigProviderLoader.getYamlParser(componentLoader)
           .parse(inputStream, environmentVariables, systemProperties);
     } catch (DeclarativeConfigException e) {
       throw e;
@@ -180,6 +251,22 @@ public final class DeclarativeConfiguration {
     return toConfigProperties(yamlObj, DEFAULT_COMPONENT_LOADER);
   }
 
+  /**
+   * Convert the {@code configuration} YAML to a generic {@link DeclarativeConfigProperties}, using
+   * {@code componentLoader} to resolve the YAML parser and model mapper.
+   *
+   * @param configuration configuration YAML
+   * @param componentLoader the component loader used to resolve the YAML parser and model mapper
+   * @return a generic {@link DeclarativeConfigProperties} representation of the model
+   * @throws DeclarativeConfigException if unable to parse or convert
+   */
+  public static DeclarativeConfigProperties toConfigProperties(
+      InputStream configuration, ComponentLoader componentLoader) {
+    Object yamlObj =
+        loadYaml(configuration, System.getenv(), System.getProperties(), componentLoader);
+    return toConfigProperties(yamlObj, componentLoader);
+  }
+
   static DeclarativeConfigProperties toConfigProperties(
       Object model, ComponentLoader componentLoader) {
     Map<String, Object> configurationMap = DeclarativeConfigurationMapperUtil.toMap(model);
@@ -206,7 +293,8 @@ public final class DeclarativeConfiguration {
         Objects.requireNonNull(
             DeclarativeConfigurationMapperUtil.convert(
                 DeclarativeConfigProperties.toMap(yamlDeclarativeConfigProperties),
-                SamplerModel.class),
+                SamplerModel.class,
+                yamlDeclarativeConfigProperties.getComponentLoader()),
             "Unable to map sampler configuration to model");
     return createAndMaybeCleanup(
         SamplerFactory.getInstance(),
