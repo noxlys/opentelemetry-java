@@ -29,6 +29,7 @@ import io.opentelemetry.proto.profiles.v1development.ScopeProfiles;
 import io.opentelemetry.proto.profiles.v1development.Stack;
 import io.opentelemetry.proto.profiles.v1development.ValueType;
 import io.opentelemetry.sdk.common.InstrumentationScopeInfo;
+import io.opentelemetry.sdk.profiles.ProfilesDictionaryCompositor;
 import io.opentelemetry.sdk.profiles.data.FunctionData;
 import io.opentelemetry.sdk.profiles.data.KeyValueAndUnitData;
 import io.opentelemetry.sdk.profiles.data.LineData;
@@ -47,6 +48,7 @@ import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -330,6 +332,47 @@ public class ProfilesRequestMarshalerTest {
   }
 
   @Test
+  void jsonEncodesIdsAsHexAndOriginalPayloadAsBase64() {
+    ProfilesDictionaryCompositor dictionary = new ProfilesDictionaryCompositor();
+    int linkIndex =
+        dictionary.putIfAbsent(
+            LinkData.create("00112233445566778899aabbccddeeff", "00dcba9876543210"));
+    ValueTypeData type =
+        ValueTypeData.create(dictionary.putIfAbsent("samples"), dictionary.putIfAbsent("count"));
+    SampleData sample =
+        SampleData.create(
+            0,
+            Collections.emptyList(),
+            linkIndex,
+            Collections.singletonList(1L),
+            Collections.emptyList());
+    ProfileData profile =
+        ProfileData.create(
+            Resource.empty(),
+            InstrumentationScopeInfo.empty(),
+            dictionary.getProfileDictionaryData(),
+            type,
+            Collections.singletonList(sample),
+            0,
+            0,
+            type,
+            0,
+            "0123456789abcdef0123456789abcdef",
+            0,
+            "format",
+            ByteBuffer.wrap(new byte[] {4, 5}),
+            Collections.emptyList());
+
+    String json = toJson(ProfilesRequestMarshaler.create(Collections.singletonList(profile)));
+
+    assertThat(json)
+        .contains("\"profileId\":\"0123456789abcdef0123456789abcdef\"")
+        .contains("\"traceId\":\"00112233445566778899aabbccddeeff\"")
+        .contains("\"spanId\":\"00dcba9876543210\"")
+        .contains("\"originalPayload\":\"BAU=\"");
+  }
+
+  @Test
   void compareResourceProfilesMarshaling() {
 
     String profileId = "0123456789abcdef0123456789abcdef";
@@ -487,6 +530,7 @@ public class ProfilesRequestMarshalerTest {
     // tieme. If the lengths are equal and the resulting protos are equal, the marshaling is
     // guaranteed to be valid.
     assertThat(result.getSerializedSize()).isEqualTo(serialized.length);
+    assertThat(marshaler.getBinarySerializedSize()).isEqualTo(serialized.length);
 
     // We don't compare JSON strings due to some differences (particularly serializing enums as
     // numbers instead of names). This may improve in the future but what matters is what we produce
@@ -499,9 +543,27 @@ public class ProfilesRequestMarshalerTest {
       throw new UncheckedIOException(e);
     }
 
+    // JsonFormat decodes all bytes fields as Base64, including the hex-encoded OTLP IDs.
+    if (builder instanceof Link.Builder) {
+      Link.Builder link = (Link.Builder) builder;
+      link.setTraceId(decodeJsonId(link.getTraceId()));
+      link.setSpanId(decodeJsonId(link.getSpanId()));
+    } else if (builder instanceof ResourceProfiles.Builder) {
+      for (ScopeProfiles.Builder scope :
+          ((ResourceProfiles.Builder) builder).getScopeProfilesBuilderList()) {
+        for (Profile.Builder profile : scope.getProfilesBuilderList()) {
+          profile.setProfileId(decodeJsonId(profile.getProfileId()));
+        }
+      }
+    }
+
     assertThat(builder.build()).isEqualTo(result);
 
     return result;
+  }
+
+  private static ByteString decodeJsonId(ByteString hexReadAsBase64) {
+    return ByteString.fromHex(Base64.getEncoder().encodeToString(hexReadAsBase64.toByteArray()));
   }
 
   private static byte[] toByteArray(Marshaler marshaler) {
